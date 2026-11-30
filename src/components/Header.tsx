@@ -14,9 +14,9 @@ export function Header({ onNavigate }: HeaderProps) {
         <div className="flex items-center gap-[32px]">
           <button
             type="button"
-            onClick={() => onNavigate('01-available')}
+            onClick={() => onNavigate('00-dashboard')}
             className="relative h-[48px] w-[171px] shrink-0 overflow-hidden cursor-pointer"
-            aria-label="Connect Nigeria Home"
+            aria-label="Connect Nigeria Dashboard"
           >
             <img
               src={cnLogo}
@@ -28,10 +28,17 @@ export function Header({ onNavigate }: HeaderProps) {
           <nav className="hidden md:flex items-center gap-[4px] font-archivo font-medium text-[16px] text-[#0a1429]">
             <button
               type="button"
+              onClick={() => onNavigate('00-dashboard')}
+              className="px-[24px] py-[12px] rounded-[16px] hover:bg-[#f4f4f4] transition-colors cursor-pointer"
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('01-available')}
               className="flex items-center gap-[4px] px-[24px] py-[12px] rounded-[16px] hover:bg-[#f4f4f4] transition-colors cursor-pointer"
             >
-              <span>Browse</span>
+              <span>Gift Cards</span>
               <img src={arrowDown} alt="" className="size-[24px]" />
             </button>
             <button

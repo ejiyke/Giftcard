@@ -1,4 +1,5 @@
 export type ScreenId =
+  | '00-dashboard'
   | '01-available'
   | '02-buy'
   | '03-purchase-checkout'

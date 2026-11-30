@@ -224,7 +224,7 @@ export function ManageCardsScreens({
                 variant="secondary"
                 onClick={() => onSelectCard(selectedCard, '20-gift-transfer')}
               >
-                Transfer ownership
+                Gift card
               </ActionButton>
             </div>
           </div>
@@ -330,7 +330,7 @@ export function ManageCardsScreens({
                 href={`mailto:?subject=${encodeURIComponent(
                   'Your Connect Nigeria Gift Card'
                 )}&body=${encodeURIComponent(shareMsg)}`}
-                className="inline-flex items-center justify-center gap-[8px] px-[18px] py-[10px] rounded-[12px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-inter font-semibold text-[16px] leading-[24px] whitespace-nowrap bg-[#35bb25] border border-[#35bb25] text-[#010817] hover:bg-[#2fa820] transition-colors"
+                className="inline-flex items-center justify-center gap-[8px] px-[18px] py-[10px] rounded-[12px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-inter font-semibold text-[16px] leading-[24px] whitespace-nowrap bg-[#1b7a10] border border-[#1b7a10] text-white hover:bg-[#166b0d] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b7a10]"
               >
                 Share by email
               </a>
@@ -467,7 +467,7 @@ export function ManageCardsScreens({
                 variant="primary"
                 onClick={() => onSelectCard(linkedCard, '20-gift-transfer')}
               >
-                Transfer ownership
+                Gift card
               </ActionButton>
             </div>
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">

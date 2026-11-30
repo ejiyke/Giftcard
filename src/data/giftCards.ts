@@ -95,6 +95,7 @@ export const INITIAL_USED_CARDS: GiftCardItem[] = [
 ];
 
 export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
+  { id: '00-dashboard', code: '00', label: 'Dashboard (Home)' },
   { id: '01-available', code: '01', label: 'Available' },
   { id: '02-buy', code: '02', label: 'Buy a gift card' },
   { id: '03-purchase-checkout', code: '03', label: 'Purchase checkout' },

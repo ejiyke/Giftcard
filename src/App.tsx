@@ -6,6 +6,7 @@ import {
   INITIAL_ACTIVE_CARDS,
   INITIAL_USED_CARDS,
 } from './data/giftCards';
+import { DashboardScreen } from './screens/DashboardScreen';
 import { GiftTransferScreens } from './screens/GiftTransferScreens';
 import { ManageCardsScreens } from './screens/ManageCardsScreens';
 import { PurchaseFlowScreens } from './screens/PurchaseFlowScreens';
@@ -18,7 +19,7 @@ import type {
 } from './types/giftCard';
 
 export function App() {
-  const [currentScreen, setCurrentScreen] = useState<ScreenId>('01-available');
+  const [currentScreen, setCurrentScreen] = useState<ScreenId>('00-dashboard');
   const [selectedDenom, setSelectedDenom] = useState<Denomination>(DENOMINATIONS[3]); // ₦25,000
   const [activeCards, setActiveCards] = useState<GiftCardItem[]>(INITIAL_ACTIVE_CARDS);
   const [usedCards, setUsedCards] = useState<GiftCardItem[]>(INITIAL_USED_CARDS);
@@ -193,11 +194,41 @@ export function App() {
     currentScreen === '21-gift-success' ||
     currentScreen === '22-gift-failed';
 
+  const activeGiftCardBalance = activeCards.reduce(
+    (sum, card) => sum + card.currentBalance,
+    0
+  );
+
+  if (currentScreen === '00-dashboard') {
+    return (
+      <>
+        <DashboardScreen
+          onNavigate={setCurrentScreen}
+          activeGiftCardCount={activeCards.length}
+          activeGiftCardBalance={activeGiftCardBalance}
+        />
+        <ScreenExplorerBar
+          currentScreen={currentScreen}
+          onSelectScreen={setCurrentScreen}
+        />
+      </>
+    );
+  }
+
+  const isDashboard = currentScreen === '00-dashboard';
+
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      <Header onNavigate={setCurrentScreen} />
+      {!isDashboard && <Header onNavigate={setCurrentScreen} />}
 
       <main className="flex-1 w-full">
+        {isDashboard && (
+          <DashboardScreen
+            activeGiftCardCount={activeCards.length}
+            onNavigate={setCurrentScreen}
+          />
+        )}
+
         {isPurchaseScreen && (
           <PurchaseFlowScreens
             screen={currentScreen}
