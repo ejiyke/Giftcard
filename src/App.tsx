@@ -194,27 +194,6 @@ export function App() {
     currentScreen === '21-gift-success' ||
     currentScreen === '22-gift-failed';
 
-  const activeGiftCardBalance = activeCards.reduce(
-    (sum, card) => sum + card.currentBalance,
-    0
-  );
-
-  if (currentScreen === '00-dashboard') {
-    return (
-      <>
-        <DashboardScreen
-          onNavigate={setCurrentScreen}
-          activeGiftCardCount={activeCards.length}
-          activeGiftCardBalance={activeGiftCardBalance}
-        />
-        <ScreenExplorerBar
-          currentScreen={currentScreen}
-          onSelectScreen={setCurrentScreen}
-        />
-      </>
-    );
-  }
-
   const isDashboard = currentScreen === '00-dashboard';
 
   return (
@@ -271,7 +250,7 @@ export function App() {
           />
         )}
 
-        {!isPurchaseScreen && !isManageScreen && !isGiftTransferScreen && (
+        {!isDashboard && !isPurchaseScreen && !isManageScreen && !isGiftTransferScreen && (
           <ServiceCheckoutScreens
             screen={currentScreen}
             activeCards={activeCards}
