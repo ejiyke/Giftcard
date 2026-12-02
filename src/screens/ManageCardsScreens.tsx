@@ -540,7 +540,21 @@ export function ManageCardsScreens({
           onSelectTab={onNavigate}
         />
 
-        {usedCards.map((card) => (
+        {usedCards.length === 0 ? (
+          <div className="bg-white flex flex-col gap-[20px] items-center p-[40px] md:p-[64px] rounded-[12px] text-center w-full">
+            <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
+              No used or transferred cards yet
+            </h2>
+            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] max-w-[460px]">
+              Cards with a ₦0 balance or cards you have fully transferred to another recipient will
+              appear here along with their payment history.
+            </p>
+            <ActionButton variant="primary" onClick={() => onNavigate('01-available')}>
+              Browse available cards
+            </ActionButton>
+          </div>
+        ) : (
+          usedCards.map((card) => (
           <div
             key={card.id}
             className="bg-white flex flex-col md:flex-row gap-[32px] items-start p-[24px] rounded-[12px] w-full"
@@ -579,7 +593,8 @@ export function ManageCardsScreens({
               </ActionButton>
             </div>
           </div>
-        ))}
+          ))
+        )}
 
         {usedCard && (
           <div className="bg-[#d7f1d3] flex flex-col gap-[8px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">

@@ -62,6 +62,9 @@ export interface TransferDetails {
   recipientName?: string;
   message?: string;
   transferredAmount: number;
+  remainingSenderBalance: number;
+  generatedCode?: string;
+  isPartialSplit: boolean;
   reference: string;
   transferredDate: string;
 }

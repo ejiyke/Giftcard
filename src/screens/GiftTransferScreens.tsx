@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DENOMINATIONS, formatNaira } from '../data/giftCards';
 import type { GiftCardItem, ScreenId, TransferDetails } from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
@@ -19,8 +19,15 @@ interface GiftTransferScreensProps {
   onSelectCardToGift: (card: GiftCardItem) => void;
   onCompleteTransfer: (
     cardCode: string,
-    input: { recipientEmail: string; recipientName?: string; message?: string }
+    input: {
+      recipientEmail: string;
+      recipientName?: string;
+      message?: string;
+      amount: number;
+    }
   ) => void;
+  onCopyCode: (code: string) => void;
+  copiedCode: string | null;
   onNavigate: (screen: ScreenId) => void;
 }
 
@@ -32,11 +39,23 @@ export function GiftTransferScreens({
   lastTransferSummary,
   onSelectCardToGift,
   onCompleteTransfer,
+  onCopyCode,
+  copiedCode,
   onNavigate,
 }: GiftTransferScreensProps) {
   const [manualCode, setManualCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
 
+  const eligibleCards = activeCards.filter((c) => c.currentBalance > 0);
+  const targetCard =
+    selectedCard.currentBalance > 0
+      ? selectedCard
+      : eligibleCards[0] || selectedCard;
+
+  const [transferMode, setTransferMode] = useState<'full' | 'partial'>('full');
+  const [partialAmountInput, setPartialAmountInput] = useState(
+    Math.min(10000, targetCard.currentBalance || 10000).toLocaleString('en-NG')
+  );
   const [recipientEmail, setRecipientEmail] = useState('chidi.nwosu@example.com');
   const [recipientName, setRecipientName] = useState('Chidi Nwosu');
   const [personalMessage, setPersonalMessage] = useState(
@@ -44,11 +63,25 @@ export function GiftTransferScreens({
   );
   const [formError, setFormError] = useState<string | null>(null);
 
-  const eligibleCards = activeCards.filter((c) => c.currentBalance > 0);
-  const targetCard =
-    selectedCard.currentBalance > 0
-      ? selectedCard
-      : eligibleCards[0] || selectedCard;
+  useEffect(() => {
+    if (screen === '20-gift-transfer') {
+      const defaultPartial = Math.min(10000, Math.max(1000, Math.floor(targetCard.currentBalance / 2)));
+      setPartialAmountInput(defaultPartial.toLocaleString('en-NG'));
+      setFormError(null);
+    }
+  }, [screen, targetCard.id, targetCard.currentBalance]);
+
+  const parseAmount = (val: string) => {
+    const n = Number(val.replace(/[^\d]/g, ''));
+    return Number.isNaN(n) ? 0 : n;
+  };
+
+  const amountToTransfer =
+    transferMode === 'full'
+      ? targetCard.currentBalance
+      : parseAmount(partialAmountInput);
+
+  const remainingAfterTransfer = Math.max(0, targetCard.currentBalance - amountToTransfer);
 
   const handleCheckManualCode = () => {
     const trimmed = manualCode.trim().toUpperCase();
@@ -82,11 +115,24 @@ export function GiftTransferScreens({
       setFormError('Enter a valid recipient email address.');
       return;
     }
+    if (transferMode === 'partial') {
+      if (amountToTransfer < 1000) {
+        setFormError('Minimum partial gift amount is ₦1,000.');
+        return;
+      }
+      if (amountToTransfer > targetCard.currentBalance) {
+        setFormError(
+          `Amount exceeds available balance. Enter ${formatNaira(targetCard.currentBalance)} or less.`
+        );
+        return;
+      }
+    }
     setFormError(null);
     onCompleteTransfer(targetCard.code, {
       recipientEmail: email,
       recipientName: recipientName.trim() || undefined,
       message: personalMessage.trim() || undefined,
+      amount: amountToTransfer,
     });
   };
 
@@ -102,27 +148,26 @@ export function GiftTransferScreens({
             Transfer a gift card to someone special
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Pass ownership of any active Connect Nigeria gift card with a remaining balance.
+            Transfer full ownership or share part of your remaining balance with another user.
           </p>
         </div>
 
         <div className="bg-[#d7f1d3] flex flex-col md:flex-row gap-[24px] md:gap-[48px] items-start p-[28px] rounded-[12px] text-[#010817]">
           <div className="flex flex-1 flex-col gap-[12px]">
             <h2 className="font-archivo font-semibold text-[24.19px] leading-normal">
-              Transfer ownership at no fee
+              Full transfer or partial value sharing
             </h2>
             <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-              Gift any active card—whether unredeemed or partially used—to a new recipient.
-              Transfers are completely free (₦0 fee) and 100% of the remaining balance moves to
-              their account.
+              Gift all of your remaining balance or split off a custom amount for a recipient.
+              Transfers are completely free (₦0 fee) and take effect immediately.
             </p>
           </div>
           <div className="flex flex-col gap-[12px] w-full md:w-[330px] shrink-0 whitespace-pre-wrap">
             <p className="font-archivo font-semibold text-[16.8px] leading-normal">
-              {'01  Choose a card    02  Enter recipient'}
+              {'01  Choose a card    02  Pick full or partial'}
             </p>
             <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-              {'03  Confirm transfer of ownership'}
+              {'03  Send to recipient with ₦0 fee'}
             </p>
           </div>
         </div>
@@ -176,7 +221,7 @@ export function GiftTransferScreens({
                         {`Transferable balance   ${formatNaira(card.currentBalance)}`}
                       </p>
                       <p className="font-archivo font-medium text-[14px] text-[#010817]">
-                        100% transfers to recipient · ₦0 fee
+                        Full transfer or partial split · ₦0 fee
                       </p>
                     </div>
                     <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
@@ -259,6 +304,8 @@ export function GiftTransferScreens({
   }
 
   if (screen === '20-gift-transfer') {
+    const isPartial = transferMode === 'partial' && amountToTransfer < targetCard.currentBalance;
+
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
         <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
@@ -285,26 +332,78 @@ export function GiftTransferScreens({
             Who are you gifting this card to?
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Enter the recipient’s details to transfer full ownership of this gift card.
+            Choose whether to transfer the full card or share part of its balance.
           </p>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-[32px] items-start w-full">
-          {/* Left: Recipient form */}
+          {/* Left: Recipient & Amount form */}
           <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
             <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              Recipient details
+              Amount &amp; recipient details
             </h2>
 
-            <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
-              <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
-                {'●  Direct ownership transfer'}
-              </p>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                The recipient receives the remaining balance in their Connect Nigeria account
-                immediately.
-              </p>
+            {/* Full vs Partial toggle */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px] w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  setTransferMode('full');
+                  setFormError(null);
+                }}
+                className={`flex flex-col gap-[6px] items-start p-[16px] rounded-[12px] text-left cursor-pointer transition-colors ${
+                  transferMode === 'full'
+                    ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
+                    : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
+                }`}
+              >
+                <span className="font-archivo font-semibold text-[15px]">
+                  {transferMode === 'full' ? '● ' : '○ '}Full balance (
+                  {formatNaira(targetCard.currentBalance)})
+                </span>
+                <span className="font-archivo text-[13px] leading-[1.3]">
+                  Transfer entire ownership of this card.
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setTransferMode('partial');
+                  setFormError(null);
+                }}
+                className={`flex flex-col gap-[6px] items-start p-[16px] rounded-[12px] text-left cursor-pointer transition-colors ${
+                  transferMode === 'partial'
+                    ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
+                    : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
+                }`}
+              >
+                <span className="font-archivo font-semibold text-[15px]">
+                  {transferMode === 'partial' ? '● ' : '○ '}Share a partial amount
+                </span>
+                <span className="font-archivo text-[13px] leading-[1.3]">
+                  Send part of your balance and keep the rest.
+                </span>
+              </button>
             </div>
+
+            {transferMode === 'partial' && (
+              <label className="flex flex-col gap-[6px] w-full">
+                <span className="font-archivo font-medium text-[14px] text-[#344054]">
+                  Amount to share (₦) — max {formatNaira(targetCard.currentBalance)}
+                </span>
+                <input
+                  type="text"
+                  value={partialAmountInput}
+                  onChange={(e) => {
+                    setPartialAmountInput(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder="e.g. 10,000"
+                  className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#1b7a10]"
+                />
+              </label>
+            )}
 
             <label className="flex flex-col gap-[6px] w-full">
               <span className="font-archivo font-medium text-[14px] text-[#344054]">
@@ -340,7 +439,7 @@ export function GiftTransferScreens({
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
                 placeholder="e.g. Chidi Nwosu"
-                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
+                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#1b7a10]"
               />
             </label>
 
@@ -353,7 +452,7 @@ export function GiftTransferScreens({
                 value={personalMessage}
                 onChange={(e) => setPersonalMessage(e.target.value)}
                 placeholder="Write a short note for your recipient..."
-                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] outline-none focus:border-[#35bb25] resize-none"
+                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] outline-none focus:border-[#1b7a10] resize-none"
               />
             </label>
 
@@ -362,8 +461,9 @@ export function GiftTransferScreens({
             )}
 
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Once transferred, ownership moves immediately to the recipient and you will no longer
-              be able to use this card.
+              {isPartial
+                ? `A new gift card code worth ${formatNaira(amountToTransfer)} will be created for the recipient, and your card will keep ${formatNaira(remainingAfterTransfer)}.`
+                : 'Once transferred, ownership moves immediately to the recipient and you will no longer be able to use this card.'}
             </p>
           </div>
 
@@ -379,14 +479,14 @@ export function GiftTransferScreens({
               </p>
               <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
                 {targetCard.status === 'linked' ? 'Linked to a recipient' : 'Not yet redeemed'} ·{' '}
-                {formatNaira(targetCard.currentBalance)} balance
+                {formatNaira(targetCard.currentBalance)} available
               </p>
             </div>
 
             <div className="flex items-start justify-between text-[14px] w-full">
-              <span className="font-archivo text-[#6c727f]">Remaining balance</span>
+              <span className="font-archivo text-[#6c727f]">Amount to gift</span>
               <span className="font-archivo font-medium text-[#010817]">
-                {formatNaira(targetCard.currentBalance)}
+                {formatNaira(amountToTransfer)}
               </span>
             </div>
 
@@ -395,24 +495,25 @@ export function GiftTransferScreens({
               <span className="font-archivo font-medium text-[#010817]">₦0 (Free)</span>
             </div>
 
+            <div className="flex items-start justify-between text-[14px] w-full">
+              <span className="font-archivo text-[#6c727f]">Your balance after</span>
+              <span className="font-archivo font-medium text-[#010817]">
+                {formatNaira(remainingAfterTransfer)}
+              </span>
+            </div>
+
             <div className="bg-[#ebebeb] h-px w-full" />
 
             <div className="flex items-start justify-between font-archivo font-semibold text-[16.8px] text-[#010817] w-full">
               <span>Recipient receives</span>
-              <span>{formatNaira(targetCard.currentBalance)}</span>
+              <span>{formatNaira(amountToTransfer)}</span>
             </div>
-
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Ownership will be transferred to{' '}
-              <span className="font-medium text-[#010817]">
-                {recipientEmail.trim() || 'your recipient'}
-              </span>{' '}
-              immediately.
-            </p>
 
             <div className="flex flex-col gap-[12px] w-full items-start">
               <ActionButton variant="primary" onClick={handleConfirmTransfer}>
-                Confirm transfer
+                {isPartial
+                  ? `Share ${formatNaira(amountToTransfer)}`
+                  : 'Confirm full transfer'}
               </ActionButton>
               <ActionButton variant="secondary" onClick={() => onNavigate('19-gift-select')}>
                 Choose another card
@@ -438,9 +539,14 @@ export function GiftTransferScreens({
       recipientName: recipientName.trim() || 'Chidi Nwosu',
       message: personalMessage.trim(),
       transferredAmount: targetCard.currentBalance || 15000,
+      remainingSenderBalance: 0,
+      isPartialSplit: false,
       reference: 'TRF-261126-0412',
-      transferredDate: '26 Nov 2026',
+      transferredDate: '02 Dec 2026',
     };
+
+    const recipientCode = transfer.generatedCode || transferredCard.code;
+    const isCopied = copiedCode === recipientCode;
 
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
@@ -457,10 +563,12 @@ export function GiftTransferScreens({
 
         <div className="flex flex-col gap-[10px]">
           <h1 className="font-archivo font-semibold text-[29.03px] leading-normal text-[#010817]">
-            Ownership transferred
+            {transfer.isPartialSplit ? 'Partial gift value shared' : 'Ownership transferred'}
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Your gift card has been sent and moved to Inactive/Used.
+            {transfer.isPartialSplit
+              ? `Your card remains active with ${formatNaira(transfer.remainingSenderBalance)}.`
+              : 'Your gift card has been sent and moved to Inactive/Used.'}
           </p>
         </div>
 
@@ -484,15 +592,21 @@ export function GiftTransferScreens({
             </div>
 
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Transferred gift card
+              {transfer.isPartialSplit ? 'New recipient gift card code' : 'Transferred gift card'}
             </p>
-            <p className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              {transferredCard.code}
-            </p>
+            <div className="flex flex-wrap items-center gap-[16px]">
+              <p className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
+                {recipientCode}
+              </p>
+              <ActionButton variant="secondary" onClick={() => onCopyCode(recipientCode)}>
+                {isCopied ? 'Code copied' : 'Copy code'}
+              </ActionButton>
+            </div>
 
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Ownership now belongs to {transfer.recipientEmail}. Your remaining balance on this
-              card is ₦0.
+              {transfer.isPartialSplit
+                ? `Your original card (${transferredCard.code}) stays active with ${formatNaira(transfer.remainingSenderBalance)}.`
+                : `Ownership now belongs to ${transfer.recipientEmail}. Your remaining balance on this card is ₦0.`}
             </p>
           </div>
 
@@ -502,7 +616,7 @@ export function GiftTransferScreens({
             </h2>
 
             <div className="flex items-start justify-between text-[14px] w-full">
-              <span className="font-archivo text-[#6c727f]">Balance transferred</span>
+              <span className="font-archivo text-[#6c727f]">Amount gifted</span>
               <span className="font-archivo font-medium text-[#010817]">
                 {formatNaira(transfer.transferredAmount)}
               </span>
@@ -511,9 +625,11 @@ export function GiftTransferScreens({
               <span className="font-archivo text-[#6c727f]">Transfer fee</span>
               <span className="font-archivo font-medium text-[#010817]">₦0</span>
             </div>
-            <div className="flex items-start justify-between font-archivo font-semibold text-[16.8px] text-[#010817] w-full">
-              <span>Recipient received</span>
-              <span>{formatNaira(transfer.transferredAmount)}</span>
+            <div className="flex items-start justify-between text-[14px] w-full">
+              <span className="font-archivo text-[#6c727f]">Your remaining balance</span>
+              <span className="font-archivo font-medium text-[#010817]">
+                {formatNaira(transfer.remainingSenderBalance)}
+              </span>
             </div>
 
             <div className="bg-[#ebebeb] h-px w-full" />
@@ -531,8 +647,13 @@ export function GiftTransferScreens({
 
             <div className="bg-[#ebebeb] h-px w-full" />
 
-            <ActionButton variant="primary" onClick={() => onNavigate('10-inactive-used')}>
-              View Inactive/Used cards
+            <ActionButton
+              variant="primary"
+              onClick={() =>
+                onNavigate(transfer.isPartialSplit ? '06-active' : '10-inactive-used')
+              }
+            >
+              {transfer.isPartialSplit ? 'View Active gift cards' : 'View Inactive/Used cards'}
             </ActionButton>
             <ActionButton variant="secondary" onClick={() => onNavigate('19-gift-select')}>
               Gift another card

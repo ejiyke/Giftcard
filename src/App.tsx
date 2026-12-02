@@ -6,6 +6,7 @@ import {
   INITIAL_ACTIVE_CARDS,
   INITIAL_USED_CARDS,
 } from './data/giftCards';
+import { INITIAL_METRICS, type GiftCardMetrics } from './data/metrics';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { GiftTransferScreens } from './screens/GiftTransferScreens';
 import { ManageCardsScreens } from './screens/ManageCardsScreens';
@@ -32,6 +33,7 @@ export function App() {
     transfer: TransferDetails;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [, setMetrics] = useState<GiftCardMetrics>(INITIAL_METRICS);
 
   const handleCopyCode = (code: string) => {
     if (navigator.clipboard) {
@@ -55,7 +57,7 @@ export function App() {
           : `CN-${randomPart()}-${randomPart()}`,
       initialValue: selectedDenom.amount,
       currentBalance: selectedDenom.amount,
-      purchasedDate: '25 Nov 2026',
+      purchasedDate: '02 Dec 2026',
       status: 'unredeemed',
       theme: selectedDenom.theme,
       artStyle: selectedDenom.artStyle,
@@ -65,6 +67,11 @@ export function App() {
     setActiveCards((prev) => [newCard, ...prev]);
     setLastPurchasedCard(newCard);
     setSelectedCard(newCard);
+    setMetrics((m) => ({
+      ...m,
+      cardsPurchased: m.cardsPurchased + 1,
+      purchaseRevenue: m.purchaseRevenue + newCard.initialValue,
+    }));
     setCurrentScreen('04-purchase-success');
   };
 
@@ -84,7 +91,7 @@ export function App() {
 
     const newBalance = Math.max(0, target.currentBalance - deductionAmount);
     const newEntry = {
-      date: '25 Nov 2026',
+      date: '02 Dec 2026',
       service: 'Quote Request service',
       deduction: deductionAmount,
       balanceAfter: newBalance,
@@ -95,7 +102,7 @@ export function App() {
         ...target,
         currentBalance: 0,
         status: 'used',
-        lastUsedDate: '25 Nov 2026',
+        lastUsedDate: '02 Dec 2026',
         history: [newEntry, ...target.history],
       };
       setActiveCards((prev) => prev.filter((c) => c.id !== target.id));
@@ -106,7 +113,7 @@ export function App() {
         ...target,
         currentBalance: newBalance,
         status: 'linked',
-        firstRedeemedDate: target.firstRedeemedDate || '25 Nov 2026',
+        firstRedeemedDate: target.firstRedeemedDate || '02 Dec 2026',
         history: [newEntry, ...target.history],
       };
       setActiveCards((prev) =>
@@ -114,6 +121,18 @@ export function App() {
       );
       setSelectedCard(updatedCard);
     }
+
+    setMetrics((m) => ({
+      ...m,
+      totalValueRedeemed: m.totalValueRedeemed + deductionAmount,
+    }));
+  };
+
+  const handleRecordFailedRedemption = () => {
+    setMetrics((m) => ({
+      ...m,
+      failedRedemptionAttempts: m.failedRedemptionAttempts + 1,
+    }));
   };
 
   const handleViewHistoryForCard = (code: string) => {
@@ -134,43 +153,82 @@ export function App() {
 
   const handleCompleteTransfer = (
     cardCode: string,
-    input: { recipientEmail: string; recipientName?: string; message?: string }
+    input: {
+      recipientEmail: string;
+      recipientName?: string;
+      message?: string;
+      amount: number;
+    }
   ) => {
     const target = activeCards.find((c) => c.code.toUpperCase() === cardCode.toUpperCase());
     if (!target || target.currentBalance <= 0) return;
 
-    const transferredDate = '26 Nov 2026';
+    const transferredAmount = Math.min(input.amount, target.currentBalance);
+    const remainingSenderBalance = Math.max(0, target.currentBalance - transferredAmount);
+    const isPartialSplit = remainingSenderBalance > 0;
+    const transferredDate = '02 Dec 2026';
+
+    const randomPart = () =>
+      Math.random().toString(36).substring(2, 6).toUpperCase();
+    const generatedCode = isPartialSplit
+      ? `CN-${randomPart()}-${randomPart()}`
+      : undefined;
+
     const transfer: TransferDetails = {
       recipientEmail: input.recipientEmail,
       recipientName: input.recipientName,
       message: input.message,
-      transferredAmount: target.currentBalance,
-      reference: `TRF-261126-${Math.floor(1000 + Math.random() * 9000)}`,
+      transferredAmount,
+      remainingSenderBalance,
+      generatedCode,
+      isPartialSplit,
+      reference: `TRF-021226-${Math.floor(1000 + Math.random() * 9000)}`,
       transferredDate,
     };
 
     const newEntry = {
       date: transferredDate,
-      service: `Ownership transferred to ${transfer.recipientEmail}`,
-      deduction: target.currentBalance,
-      balanceAfter: 0,
+      service: isPartialSplit
+        ? `Shared gift value with ${transfer.recipientEmail} (${generatedCode})`
+        : `Ownership transferred to ${transfer.recipientEmail}`,
+      deduction: transferredAmount,
+      balanceAfter: remainingSenderBalance,
     };
 
-    const movedCard: GiftCardItem = {
-      ...target,
-      currentBalance: 0,
-      status: 'used',
-      lastUsedDate: transferredDate,
-      history: [newEntry, ...target.history],
-      transferDetails: transfer,
-    };
+    if (isPartialSplit) {
+      const updatedCard: GiftCardItem = {
+        ...target,
+        currentBalance: remainingSenderBalance,
+        history: [newEntry, ...target.history],
+      };
+      setActiveCards((prev) =>
+        prev.map((c) => (c.id === target.id ? updatedCard : c))
+      );
+      setSelectedCard(updatedCard);
+      setLastTransferSummary({ card: updatedCard, transfer });
+      setMetrics((m) => ({
+        ...m,
+        partialSharesCompleted: m.partialSharesCompleted + 1,
+      }));
+    } else {
+      const movedCard: GiftCardItem = {
+        ...target,
+        currentBalance: 0,
+        status: 'used',
+        lastUsedDate: transferredDate,
+        history: [newEntry, ...target.history],
+        transferDetails: transfer,
+      };
+      setActiveCards((prev) => prev.filter((c) => c.id !== target.id));
+      setUsedCards((prev) => [movedCard, ...prev]);
+      setSelectedCard(movedCard);
+      setLastTransferSummary({ card: movedCard, transfer });
+    }
 
-    setActiveCards((prev) => prev.filter((c) => c.id !== target.id));
-    setUsedCards((prev) => [movedCard, ...prev]);
-    setSelectedCard(movedCard);
-    setLastTransferSummary({ card: movedCard, transfer });
     setCurrentScreen('21-gift-success');
   };
+
+  const isDashboard = currentScreen === '00-dashboard';
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
@@ -193,8 +251,6 @@ export function App() {
     currentScreen === '20-gift-transfer' ||
     currentScreen === '21-gift-success' ||
     currentScreen === '22-gift-failed';
-
-  const isDashboard = currentScreen === '00-dashboard';
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
@@ -246,6 +302,8 @@ export function App() {
             lastTransferSummary={lastTransferSummary}
             onSelectCardToGift={setSelectedCard}
             onCompleteTransfer={handleCompleteTransfer}
+            onCopyCode={handleCopyCode}
+            copiedCode={copiedCode}
             onNavigate={setCurrentScreen}
           />
         )}
@@ -254,8 +312,10 @@ export function App() {
           <ServiceCheckoutScreens
             screen={currentScreen}
             activeCards={activeCards}
+            usedCards={usedCards}
             onNavigate={setCurrentScreen}
             onConfirmServicePayment={handleConfirmServicePayment}
+            onRecordFailedRedemption={handleRecordFailedRedemption}
             onViewHistoryForCard={handleViewHistoryForCard}
           />
         )}

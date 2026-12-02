@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { formatNaira } from '../data/giftCards';
+import { LOCKED_OTHER_USER_CODES } from '../data/metrics';
 import type { GiftCardItem, ScreenId } from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
 import alertCircle from '../assets/alert-circle.svg';
@@ -14,8 +15,10 @@ interface ServiceCheckoutProps {
     | '16-checkout-eligibility-error'
     | '17-checkout-insufficient-balance';
   activeCards: GiftCardItem[];
+  usedCards: GiftCardItem[];
   onNavigate: (screen: ScreenId) => void;
   onConfirmServicePayment: (code: string, deductionAmount: number) => void;
+  onRecordFailedRedemption: () => void;
   onViewHistoryForCard: (code: string) => void;
 }
 
@@ -24,10 +27,13 @@ const SERVICE_TOTAL = 25000;
 export function ServiceCheckoutScreens({
   screen,
   activeCards,
+  usedCards,
   onNavigate,
   onConfirmServicePayment,
+  onRecordFailedRedemption,
   onViewHistoryForCard,
 }: ServiceCheckoutProps) {
+  const [paymentMode, setPaymentMode] = useState<'giftcard' | 'card'>('giftcard');
   const [codeInput, setCodeInput] = useState(
     screen === '12-checkout-enter'
       ? ''
@@ -42,23 +48,41 @@ export function ServiceCheckoutScreens({
       ? '20,000'
       : '10,000'
   );
+  const [eligibilityReason, setEligibilityReason] = useState<string>(
+    'Check the code and try again. It may be invalid or already linked to another user.'
+  );
   const [lastPaidGiftCard, setLastPaidGiftCard] = useState(10000);
   const [lastPaidCode, setLastPaidCode] = useState('CN-7K9M-4P2X');
 
+  // Track whether navigation came from internal checkout action so we don't overwrite user-entered code
+  const internalNavRef = useRef(false);
+
   useEffect(() => {
+    if (internalNavRef.current) {
+      internalNavRef.current = false;
+      return;
+    }
     if (screen === '12-checkout-enter') {
       setCodeInput('');
+      setPaymentMode('giftcard');
     } else if (screen === '13-checkout-partial') {
       setCodeInput('CN-7K9M-4P2X');
       setAmountInput('10,000');
+      setPaymentMode('giftcard');
     } else if (screen === '14-checkout-full') {
       setCodeInput('CN-8R3D-6T5W');
       setAmountInput('25,000');
+      setPaymentMode('giftcard');
     } else if (screen === '16-checkout-eligibility-error') {
-      setCodeInput('CN-7K9M-4P2X');
+      setCodeInput('CN-LOCK-9999');
+      setEligibilityReason(
+        'This gift card is already linked to another user and cannot be redeemed on your account.'
+      );
+      setPaymentMode('giftcard');
     } else if (screen === '17-checkout-insufficient-balance') {
       setCodeInput('CN-7K9M-4P2X');
       setAmountInput('20,000');
+      setPaymentMode('giftcard');
     }
   }, [screen]);
 
@@ -67,39 +91,92 @@ export function ServiceCheckoutScreens({
     return Number.isNaN(n) ? 0 : n;
   };
 
+  const navigateInternal = (next: ScreenId) => {
+    internalNavRef.current = true;
+    onNavigate(next);
+  };
+
+  const matchedActiveCard = activeCards.find(
+    (c) => c.code.toUpperCase() === codeInput.trim().toUpperCase()
+  );
+
   const handleCheckGiftCard = () => {
     const trimmed = codeInput.trim().toUpperCase();
-    const matched = activeCards.find((c) => c.code.toUpperCase() === trimmed);
-    if (!matched || matched.currentBalance <= 0) {
-      onNavigate('16-checkout-eligibility-error');
+    if (!trimmed) {
+      setEligibilityReason('Enter a gift card code to check validity and balance.');
+      onRecordFailedRedemption();
+      navigateInternal('16-checkout-eligibility-error');
       return;
     }
+
+    if ((LOCKED_OTHER_USER_CODES as readonly string[]).includes(trimmed)) {
+      setEligibilityReason(
+        'This gift card is already linked to another user and cannot be redeemed on your account.'
+      );
+      onRecordFailedRedemption();
+      navigateInternal('16-checkout-eligibility-error');
+      return;
+    }
+
+    const matched = activeCards.find((c) => c.code.toUpperCase() === trimmed);
+    if (!matched || matched.currentBalance <= 0) {
+      const usedMatch = usedCards.find((c) => c.code.toUpperCase() === trimmed);
+      setEligibilityReason(
+        usedMatch
+          ? 'This gift card has a ₦0 balance and has moved to Inactive/Used.'
+          : 'Check the code and try again. It may be invalid or already linked to another user.'
+      );
+      onRecordFailedRedemption();
+      navigateInternal('16-checkout-eligibility-error');
+      return;
+    }
+
     if (matched.currentBalance >= SERVICE_TOTAL) {
-      setAmountInput('25,000');
-      onNavigate('14-checkout-full');
+      setAmountInput(SERVICE_TOTAL.toLocaleString('en-NG'));
+      navigateInternal('14-checkout-full');
     } else {
-      setAmountInput(Math.min(10000, matched.currentBalance).toLocaleString('en-NG'));
-      onNavigate('13-checkout-partial');
+      const suggested = Math.min(10000, matched.currentBalance);
+      setAmountInput(suggested.toLocaleString('en-NG'));
+      navigateInternal('13-checkout-partial');
     }
   };
 
-  const handleAmountBlurOrApply = () => {
-    const matched = activeCards.find((c) => c.code.toUpperCase() === codeInput.trim().toUpperCase());
-    const avail = matched ? matched.currentBalance : 15000;
+  const handleAmountApply = () => {
+    const avail = matchedActiveCard ? matchedActiveCard.currentBalance : 15000;
     const requested = parseAmount(amountInput);
+
+    if (requested <= 0) {
+      setAmountInput('1,000');
+      navigateInternal('13-checkout-partial');
+      return;
+    }
     if (requested > avail) {
-      onNavigate('17-checkout-insufficient-balance');
-    } else if (requested >= SERVICE_TOTAL) {
-      onNavigate('14-checkout-full');
+      onRecordFailedRedemption();
+      navigateInternal('17-checkout-insufficient-balance');
+      return;
+    }
+    if (requested >= SERVICE_TOTAL) {
+      setAmountInput(SERVICE_TOTAL.toLocaleString('en-NG'));
+      navigateInternal('14-checkout-full');
     } else {
-      onNavigate('13-checkout-partial');
+      setAmountInput(requested.toLocaleString('en-NG'));
+      navigateInternal('13-checkout-partial');
     }
   };
 
   if (screen === '15-service-payment-success') {
     const remainingCardPaid = Math.max(0, SERVICE_TOTAL - lastPaidGiftCard);
-    const updatedCard = activeCards.find((c) => c.code === lastPaidCode);
-    const newBalance = updatedCard ? updatedCard.currentBalance : 5000;
+    const updatedActive = activeCards.find(
+      (c) => c.code.toUpperCase() === lastPaidCode.toUpperCase()
+    );
+    const updatedUsed = usedCards.find(
+      (c) => c.code.toUpperCase() === lastPaidCode.toUpperCase()
+    );
+    const newBalance = updatedActive
+      ? updatedActive.currentBalance
+      : updatedUsed
+      ? 0
+      : 5000;
 
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
@@ -119,7 +196,9 @@ export function ServiceCheckoutScreens({
             All paid. You’re good to go.
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Your payment is complete and your gift card balance has been updated.
+            {lastPaidGiftCard > 0
+              ? 'Your payment is complete and your gift card balance has been updated.'
+              : 'Your card payment is complete.'}
           </p>
         </div>
 
@@ -156,11 +235,11 @@ export function ServiceCheckoutScreens({
 
             <div className="flex items-start justify-between text-[14px] w-full">
               <span className="font-archivo text-[#6c727f]">Payment date</span>
-              <span className="font-archivo font-medium text-[#010817]">25 Nov 2026</span>
+              <span className="font-archivo font-medium text-[#010817]">02 Dec 2026</span>
             </div>
             <div className="flex items-start justify-between text-[14px] w-full">
               <span className="font-archivo text-[#6c727f]">Reference</span>
-              <span className="font-archivo font-medium text-[#010817]">PAY-251126-019</span>
+              <span className="font-archivo font-medium text-[#010817]">PAY-021226-019</span>
             </div>
 
             <div className="flex flex-wrap gap-[16px] w-full">
@@ -173,61 +252,81 @@ export function ServiceCheckoutScreens({
             </div>
           </div>
 
-          <div className="bg-white flex flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full lg:w-[432px] shrink-0">
-            <h2 className="font-archivo font-semibold text-[20.16px] leading-normal text-[#010817]">
-              Your gift card balance
-            </h2>
+          {lastPaidGiftCard > 0 && (
+            <div className="bg-white flex flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full lg:w-[432px] shrink-0">
+              <h2 className="font-archivo font-semibold text-[20.16px] leading-normal text-[#010817]">
+                Your gift card balance
+              </h2>
 
-            <div className="bg-[#d7f1d3] flex flex-col gap-[14px] items-start p-[24px] rounded-[12px] text-[#010817] w-full">
-              <p className="font-archivo font-semibold text-[29.03px] leading-normal">
-                {formatNaira(newBalance)}
+              <div className="bg-[#d7f1d3] flex flex-col gap-[14px] items-start p-[24px] rounded-[12px] text-[#010817] w-full">
+                <p className="font-archivo font-semibold text-[29.03px] leading-normal">
+                  {formatNaira(newBalance)}
+                </p>
+                <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
+                  {newBalance > 0
+                    ? 'Available for your next payment'
+                    : 'Card fully redeemed · Balance ₦0'}
+                </p>
+              </div>
+
+              <p className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
+                {lastPaidCode}
               </p>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                Available for your next payment
+              <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                {newBalance > 0
+                  ? 'Still active · Linked to you'
+                  : 'Fully used · Moved to Inactive/Used'}
               </p>
+
+              <div className="bg-[#ebebeb] h-px w-full" />
+
+              <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
+                Payment history updated
+              </h3>
+              <div className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
+                <p className="mb-0">02 Dec 2026 · Quote Request service</p>
+                <p>
+                  −{formatNaira(lastPaidGiftCard)} · Balance after {formatNaira(newBalance)}
+                </p>
+              </div>
+
+              <ActionButton
+                variant="secondary"
+                onClick={() => onViewHistoryForCard(lastPaidCode)}
+              >
+                View payment history
+              </ActionButton>
             </div>
-
-            <p className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-              {lastPaidCode}
-            </p>
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              {newBalance > 0 ? 'Still active · Linked to you' : 'Fully used · Moved to Inactive/Used'}
-            </p>
-
-            <div className="bg-[#ebebeb] h-px w-full" />
-
-            <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-              Payment history updated
-            </h3>
-            <div className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
-              <p className="mb-0">25 Nov 2026 · Quote Request service</p>
-              <p>
-                −{formatNaira(lastPaidGiftCard)} · Balance after {formatNaira(newBalance)}
-              </p>
-            </div>
-
-            <ActionButton
-              variant="secondary"
-              onClick={() => onViewHistoryForCard(lastPaidCode)}
-            >
-              View payment history
-            </ActionButton>
-          </div>
+          )}
         </div>
       </div>
     );
   }
 
   // Screens 12, 13, 14, 16, 17 share the Quote Request Checkout layout
-  const isPartial = screen === '13-checkout-partial';
-  const isFull = screen === '14-checkout-full';
-  const isEligibilityError = screen === '16-checkout-eligibility-error';
-  const isInsufficient = screen === '17-checkout-insufficient-balance';
+  const isPartial = screen === '13-checkout-partial' && paymentMode === 'giftcard';
+  const isFull = screen === '14-checkout-full' && paymentMode === 'giftcard';
+  const isEligibilityError = screen === '16-checkout-eligibility-error' && paymentMode === 'giftcard';
+  const isInsufficient = screen === '17-checkout-insufficient-balance' && paymentMode === 'giftcard';
 
-  const deduction = isFull ? 25000 : isPartial ? parseAmount(amountInput) || 10000 : 0;
+  const availableBalance = matchedActiveCard
+    ? matchedActiveCard.currentBalance
+    : isFull
+    ? 25000
+    : 15000;
+
+  const rawRequested = parseAmount(amountInput);
+  const deduction =
+    paymentMode === 'card'
+      ? 0
+      : isFull
+      ? Math.min(SERVICE_TOTAL, availableBalance)
+      : isPartial
+      ? Math.min(rawRequested || 10000, availableBalance, SERVICE_TOTAL)
+      : 0;
   const remainingPayable = Math.max(0, SERVICE_TOTAL - deduction);
-  const availableBalance = isFull ? 25000 : 15000;
   const balanceAfter = Math.max(0, availableBalance - deduction);
+  const maxUsable = Math.min(availableBalance, SERVICE_TOTAL);
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
@@ -251,151 +350,172 @@ export function ServiceCheckoutScreens({
             Payment method
           </h2>
 
-          <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
+          <button
+            type="button"
+            onClick={() => setPaymentMode('giftcard')}
+            className={`${
+              paymentMode === 'giftcard' ? 'bg-[#d7f1d3]' : 'bg-[#f4f4f4] hover:bg-[#ebebeb]'
+            } flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full text-left cursor-pointer transition-colors`}
+          >
             <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
-              {'●  Pay with Gift Card'}
+              {paymentMode === 'giftcard' ? '●  Pay with Gift Card' : '○  Pay with Gift Card'}
             </p>
             <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
               Use all or part of your gift card balance.
             </p>
-          </div>
+          </button>
 
-          <label className="flex flex-col gap-[6px] w-full">
-            <span className="font-archivo font-medium text-[14px] text-[#344054]">
-              Gift card code
-            </span>
-            <div
-              className={`bg-white border ${
-                isEligibilityError ? 'border-[#fda29b]' : 'border-[#d0d5dd]'
-              } flex items-center gap-[8px] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] w-full`}
-            >
-              <input
-                type="text"
-                value={codeInput}
-                onChange={(e) => setCodeInput(e.target.value)}
-                placeholder="Enter your gift card code"
-                className="flex-1 bg-transparent font-archivo text-[16.8px] text-[#101828] placeholder:text-[#667085] outline-none"
-              />
-              {isEligibilityError && (
-                <img src={alertCircle} alt="Error" className="size-[16px] shrink-0" />
-              )}
-            </div>
-          </label>
-
-          {screen === '12-checkout-enter' && (
+          {paymentMode === 'giftcard' && (
             <>
-              <ActionButton variant="primary" onClick={handleCheckGiftCard}>
-                Check gift card
-              </ActionButton>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-                The code will be checked for validity, eligibility and available balance.
-              </p>
-              <div className="bg-[#ebebeb] h-px w-full" />
-              <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-                Sharing is for one recipient only
-              </h3>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-                Your first successful payment links the gift card to you. Only you can use the
-                remaining balance.
-              </p>
-            </>
-          )}
-
-          {isEligibilityError && (
-            <>
-              <div className="bg-[#fce8d7] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] w-full">
-                <p className="font-archivo font-semibold text-[16.8px] leading-normal text-[#bf5933]">
-                  You are not eligible for this gift card.
-                </p>
-                <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
-                  Check the code and try again. It may be invalid or already linked to another user.
-                </p>
-              </div>
-              <ActionButton
-                variant="secondary"
-                onClick={() => onNavigate('12-checkout-enter')}
-              >
-                Check another code
-              </ActionButton>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-                Your order is unchanged. No gift card balance has been deducted.
-              </p>
-            </>
-          )}
-
-          {(isPartial || isFull || isInsufficient) && (
-            <>
-              <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
-                <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
-                  {`Available balance  ${formatNaira(availableBalance)}`}
-                </p>
-                <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                  {isFull
-                    ? 'Valid gift card · Not yet redeemed'
-                    : 'Valid gift card · Linked to you'}
-                </p>
-              </div>
-
               <label className="flex flex-col gap-[6px] w-full">
                 <span className="font-archivo font-medium text-[14px] text-[#344054]">
-                  Amount to use (₦)
+                  Gift card code
                 </span>
                 <div
                   className={`bg-white border ${
-                    isInsufficient ? 'border-[#fda29b]' : 'border-[#d0d5dd]'
+                    isEligibilityError ? 'border-[#fda29b]' : 'border-[#d0d5dd]'
                   } flex items-center gap-[8px] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] w-full`}
                 >
                   <input
                     type="text"
-                    value={amountInput}
-                    onChange={(e) => setAmountInput(e.target.value)}
-                    className="flex-1 bg-transparent font-archivo text-[16.8px] text-[#101828] outline-none"
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value)}
+                    placeholder="Enter your gift card code"
+                    className="flex-1 bg-transparent font-archivo text-[16.8px] text-[#101828] placeholder:text-[#667085] outline-none"
                   />
-                  {isInsufficient && (
+                  {isEligibilityError && (
                     <img src={alertCircle} alt="Error" className="size-[16px] shrink-0" />
                   )}
                 </div>
               </label>
 
-              {isInsufficient ? (
+              {screen === '12-checkout-enter' && (
                 <>
-                  <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#bf5933]">
-                    Insufficient balance. Enter ₦15,000 or less.
-                  </p>
-                  <div className="flex flex-wrap gap-[16px] w-full">
-                    <ActionButton variant="disabled">Apply gift card</ActionButton>
-                    <ActionButton
-                      variant="secondary"
-                      onClick={() => {
-                        setAmountInput('15,000');
-                        onNavigate('13-checkout-partial');
-                      }}
-                    >
-                      Use ₦15,000 instead
-                    </ActionButton>
-                  </div>
+                  <ActionButton variant="primary" onClick={handleCheckGiftCard}>
+                    Check gift card
+                  </ActionButton>
                   <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-                    The gift card has not been applied to this order.
+                    The code will be checked for validity, eligibility and available balance. Test
+                    codes: <span className="font-medium text-[#010817]">CN-8R3D-6T5W</span>{' '}
+                    (₦25,000), <span className="font-medium text-[#010817]">CN-7K9M-4P2X</span>{' '}
+                    (₦15,000), or <span className="font-medium text-[#010817]">CN-LOCK-9999</span>{' '}
+                    (locked).
+                  </p>
+                  <div className="bg-[#ebebeb] h-px w-full" />
+                  <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
+                    Sharing is for one recipient only
+                  </h3>
+                  <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                    Your first successful payment links the gift card to you. Only you can use the
+                    remaining balance.
                   </p>
                 </>
-              ) : (
+              )}
+
+              {isEligibilityError && (
                 <>
-                  <div className="flex flex-wrap gap-[16px] w-full">
-                    <ActionButton variant="secondary" onClick={handleAmountBlurOrApply}>
-                      Gift card applied
-                    </ActionButton>
-                    <ActionButton variant="secondary" onClick={handleAmountBlurOrApply}>
-                      Change amount
-                    </ActionButton>
+                  <div className="bg-[#fce8d7] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] w-full">
+                    <p className="font-archivo font-semibold text-[16.8px] leading-normal text-[#bf5933]">
+                      You are not eligible for this gift card.
+                    </p>
+                    <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
+                      {eligibilityReason}
+                    </p>
                   </div>
-                  <p className="font-archivo font-medium text-[14px] leading-normal text-[#010817]">
-                    Balance after successful payment: {formatNaira(balanceAfter)}
-                  </p>
+                  <ActionButton
+                    variant="secondary"
+                    onClick={() => onNavigate('12-checkout-enter')}
+                  >
+                    Check another code
+                  </ActionButton>
                   <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-                    {isFull
-                      ? 'This first redemption links the card to you. With no balance left, it moves to Inactive/Used after payment.'
-                      : 'Your balance and payment history update only after the full payment succeeds.'}
+                    Your order is unchanged. No gift card balance has been deducted.
                   </p>
+                </>
+              )}
+
+              {(isPartial || isFull || isInsufficient) && (
+                <>
+                  <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
+                    <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
+                      {`Available balance  ${formatNaira(availableBalance)}`}
+                    </p>
+                    <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
+                      {matchedActiveCard?.status === 'unredeemed' || isFull
+                        ? 'Valid gift card · Not yet redeemed'
+                        : 'Valid gift card · Linked to you'}
+                    </p>
+                  </div>
+
+                  <label className="flex flex-col gap-[6px] w-full">
+                    <span className="font-archivo font-medium text-[14px] text-[#344054]">
+                      Amount to use (₦)
+                    </span>
+                    <div
+                      className={`bg-white border ${
+                        isInsufficient ? 'border-[#fda29b]' : 'border-[#d0d5dd]'
+                      } flex items-center gap-[8px] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] w-full`}
+                    >
+                      <input
+                        type="text"
+                        value={amountInput}
+                        onChange={(e) => setAmountInput(e.target.value)}
+                        className="flex-1 bg-transparent font-archivo text-[16.8px] text-[#101828] outline-none"
+                      />
+                      {isInsufficient && (
+                        <img src={alertCircle} alt="Error" className="size-[16px] shrink-0" />
+                      )}
+                    </div>
+                  </label>
+
+                  {isInsufficient ? (
+                    <>
+                      <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#bf5933]">
+                        Insufficient balance. Enter {formatNaira(maxUsable)} or less.
+                      </p>
+                      <div className="flex flex-wrap gap-[16px] w-full">
+                        <ActionButton variant="disabled">Apply gift card</ActionButton>
+                        <ActionButton
+                          variant="secondary"
+                          onClick={() => {
+                            setAmountInput(maxUsable.toLocaleString('en-NG'));
+                            navigateInternal(
+                              maxUsable >= SERVICE_TOTAL
+                                ? '14-checkout-full'
+                                : '13-checkout-partial'
+                            );
+                          }}
+                        >
+                          Use {formatNaira(maxUsable)} instead
+                        </ActionButton>
+                      </div>
+                      <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                        The gift card has not been applied to this order.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap gap-[16px] w-full">
+                        <ActionButton variant="secondary" onClick={handleAmountApply}>
+                          Apply amount
+                        </ActionButton>
+                        <ActionButton
+                          variant="secondary"
+                          onClick={() => onNavigate('12-checkout-enter')}
+                        >
+                          Use another code
+                        </ActionButton>
+                      </div>
+                      <p className="font-archivo font-medium text-[14px] leading-normal text-[#010817]">
+                        Balance after successful payment: {formatNaira(balanceAfter)}
+                      </p>
+                      <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                        {balanceAfter === 0
+                          ? 'With no balance left, this card will move to Inactive/Used automatically after payment.'
+                          : 'Your balance and payment history update only after the full payment succeeds.'}
+                      </p>
+                    </>
+                  )}
                 </>
               )}
             </>
@@ -409,14 +529,24 @@ export function ServiceCheckoutScreens({
                   ? `Pay the remaining ${formatNaira(remainingPayable)}`
                   : 'Or pay without a gift card'}
               </h3>
-              <div className="bg-[#f4f4f4] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
+              <button
+                type="button"
+                onClick={() => setPaymentMode('card')}
+                className={`${
+                  paymentMode === 'card' || isPartial
+                    ? 'bg-[#d7f1d3]'
+                    : 'bg-[#f4f4f4] hover:bg-[#ebebeb]'
+                } flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full text-left cursor-pointer transition-colors`}
+              >
                 <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
-                  {isPartial ? '●  Debit or credit card' : '○  Debit or credit card'}
+                  {paymentMode === 'card' || isPartial
+                    ? '●  Debit or credit card'
+                    : '○  Debit or credit card'}
                 </p>
                 <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
                   Visa ending 4242 · Change card
                 </p>
-              </div>
+              </button>
             </>
           )}
         </div>
@@ -481,7 +611,9 @@ export function ServiceCheckoutScreens({
 
           {!isPartial && !isFull && (
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              No gift card applied yet.
+              {paymentMode === 'card'
+                ? 'Paying full amount with Visa ending 4242.'
+                : 'No gift card applied yet.'}
             </p>
           )}
 
@@ -494,7 +626,7 @@ export function ServiceCheckoutScreens({
               if (deduction > 0) {
                 onConfirmServicePayment(targetCode, deduction);
               }
-              onNavigate('15-service-payment-success');
+              navigateInternal('15-service-payment-success');
             }}
           >
             {isFull
