@@ -120,6 +120,48 @@ export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '22-gift-failed', code: '22', label: 'Gift — Transfer failed' },
 ];
 
+export const SCREEN_PATHS: Record<ScreenId, string> = {
+  '00-dashboard': '/',
+  '01-available': '/gift-cards',
+  '02-buy': '/gift-cards/buy',
+  '03-purchase-checkout': '/gift-cards/checkout',
+  '04-purchase-success': '/gift-cards/purchase-success',
+  '05-payment-failed': '/gift-cards/payment-failed',
+  '06-active': '/gift-cards/active',
+  '07-active-details': '/gift-cards/active/details',
+  '08-share': '/gift-cards/share',
+  '09-linked-recipient': '/gift-cards/active/linked',
+  '10-inactive-used': '/gift-cards/used',
+  '11-used-details': '/gift-cards/used/details',
+  '12-checkout-enter': '/checkout',
+  '13-checkout-partial': '/checkout/partial',
+  '14-checkout-full': '/checkout/full',
+  '15-service-payment-success': '/checkout/success',
+  '16-checkout-eligibility-error': '/checkout/eligibility-error',
+  '17-checkout-insufficient-balance': '/checkout/insufficient-balance',
+  '18-empty-active': '/gift-cards/active/empty',
+  '19-gift-select': '/gift-cards/gift',
+  '20-gift-transfer': '/gift-cards/gift/transfer',
+  '21-gift-success': '/gift-cards/gift/success',
+  '22-gift-failed': '/gift-cards/gift/failed',
+};
+
+const PATH_TO_SCREEN: Record<string, ScreenId> = Object.fromEntries(
+  (Object.entries(SCREEN_PATHS) as [ScreenId, string][]).map(([screen, path]) => [
+    path,
+    screen,
+  ])
+);
+
+export function getPathFromScreen(screen: ScreenId): string {
+  return SCREEN_PATHS[screen] || '/';
+}
+
+export function getScreenFromPath(pathname: string): ScreenId {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_SCREEN[normalized] || '00-dashboard';
+}
+
 export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString('en-NG')}`;
 }

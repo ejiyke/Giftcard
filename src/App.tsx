@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { ScreenExplorerBar } from './components/ScreenExplorerBar';
 import {
   DENOMINATIONS,
+  getPathFromScreen,
+  getScreenFromPath,
   INITIAL_ACTIVE_CARDS,
   INITIAL_USED_CARDS,
 } from './data/giftCards';
@@ -20,7 +22,30 @@ import type {
 } from './types/giftCard';
 
 export function App() {
-  const [currentScreen, setCurrentScreen] = useState<ScreenId>('00-dashboard');
+  const [currentScreen, setCurrentScreen] = useState<ScreenId>(() =>
+    typeof window !== 'undefined'
+      ? getScreenFromPath(window.location.pathname)
+      : '00-dashboard'
+  );
+
+  const navigate = (screen: ScreenId) => {
+    setCurrentScreen(screen);
+    if (typeof window !== 'undefined') {
+      const nextPath = getPathFromScreen(screen);
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({ screen }, '', nextPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentScreen(getScreenFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [selectedDenom, setSelectedDenom] = useState<Denomination>(DENOMINATIONS[3]); // ₦25,000
   const [activeCards, setActiveCards] = useState<GiftCardItem[]>(INITIAL_ACTIVE_CARDS);
   const [usedCards, setUsedCards] = useState<GiftCardItem[]>(INITIAL_USED_CARDS);
@@ -72,17 +97,17 @@ export function App() {
       cardsPurchased: m.cardsPurchased + 1,
       purchaseRevenue: m.purchaseRevenue + newCard.initialValue,
     }));
-    setCurrentScreen('04-purchase-success');
+    navigate('04-purchase-success');
   };
 
   const handleShareCard = (card: GiftCardItem) => {
     setSelectedCard(card);
-    setCurrentScreen('08-share');
+    navigate('08-share');
   };
 
   const handleSelectCard = (card: GiftCardItem, targetScreen: ScreenId) => {
     setSelectedCard(card);
-    setCurrentScreen(targetScreen);
+    navigate(targetScreen);
   };
 
   const handleConfirmServicePayment = (code: string, deductionAmount: number) => {
@@ -139,16 +164,16 @@ export function App() {
     const active = activeCards.find((c) => c.code.toUpperCase() === code.toUpperCase());
     if (active) {
       setSelectedCard(active);
-      setCurrentScreen(active.status === 'linked' ? '09-linked-recipient' : '07-active-details');
+      navigate(active.status === 'linked' ? '09-linked-recipient' : '07-active-details');
       return;
     }
     const used = usedCards.find((c) => c.code.toUpperCase() === code.toUpperCase());
     if (used) {
       setSelectedCard(used);
-      setCurrentScreen('11-used-details');
+      navigate('11-used-details');
       return;
     }
-    setCurrentScreen('09-linked-recipient');
+    navigate('09-linked-recipient');
   };
 
   const handleCompleteTransfer = (
@@ -225,7 +250,7 @@ export function App() {
       setLastTransferSummary({ card: movedCard, transfer });
     }
 
-    setCurrentScreen('21-gift-success');
+    navigate('21-gift-success');
   };
 
   const isDashboard = currentScreen === '00-dashboard';
@@ -254,13 +279,13 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && <Header onNavigate={setCurrentScreen} />}
+      {!isDashboard && <Header onNavigate={navigate} />}
 
       <main className="flex-1 w-full">
         {isDashboard && (
           <DashboardScreen
             activeGiftCardCount={activeCards.length}
-            onNavigate={setCurrentScreen}
+            onNavigate={navigate}
           />
         )}
 
@@ -269,7 +294,7 @@ export function App() {
             screen={currentScreen}
             selectedDenom={selectedDenom}
             onSelectDenom={setSelectedDenom}
-            onNavigate={setCurrentScreen}
+            onNavigate={navigate}
             activeCount={activeCards.length}
             usedCount={usedCards.length}
             lastPurchasedCard={lastPurchasedCard}
@@ -287,7 +312,7 @@ export function App() {
             usedCards={usedCards}
             selectedCard={selectedCard}
             onSelectCard={handleSelectCard}
-            onNavigate={setCurrentScreen}
+            onNavigate={navigate}
             onCopyCode={handleCopyCode}
             copiedCode={copiedCode}
           />
@@ -304,7 +329,7 @@ export function App() {
             onCompleteTransfer={handleCompleteTransfer}
             onCopyCode={handleCopyCode}
             copiedCode={copiedCode}
-            onNavigate={setCurrentScreen}
+            onNavigate={navigate}
           />
         )}
 
@@ -313,7 +338,7 @@ export function App() {
             screen={currentScreen}
             activeCards={activeCards}
             usedCards={usedCards}
-            onNavigate={setCurrentScreen}
+            onNavigate={navigate}
             onConfirmServicePayment={handleConfirmServicePayment}
             onRecordFailedRedemption={handleRecordFailedRedemption}
             onViewHistoryForCard={handleViewHistoryForCard}
@@ -323,7 +348,7 @@ export function App() {
 
       <ScreenExplorerBar
         currentScreen={currentScreen}
-        onSelectScreen={setCurrentScreen}
+        onSelectScreen={navigate}
       />
     </div>
   );
