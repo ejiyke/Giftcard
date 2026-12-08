@@ -1,6 +1,7 @@
 import { formatNaira, DENOMINATIONS } from '../data/giftCards';
 import type { GiftCardItem, ScreenId } from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
+import { GiftCardHeroBanner } from '../components/GiftCardHeroBanner';
 import { GiftCardTabs } from '../components/GiftCardTabs';
 import { GiftCardVisual } from '../components/GiftCardVisual';
 
@@ -50,6 +51,8 @@ export function ManageCardsScreens({
             Manage your balance and share a little possibility.
           </p>
         </div>
+
+        <GiftCardHeroBanner />
 
         <GiftCardTabs
           activeTab="active"
@@ -532,6 +535,8 @@ export function ManageCardsScreens({
           </p>
         </div>
 
+        <GiftCardHeroBanner />
+
         <GiftCardTabs
           activeTab="used"
           availableCount={DENOMINATIONS.length}
@@ -746,6 +751,8 @@ export function ManageCardsScreens({
           Buy, manage and share gift cards on Connect Nigeria.
         </p>
       </div>
+
+      <GiftCardHeroBanner />
 
       <GiftCardTabs
         activeTab="active"
