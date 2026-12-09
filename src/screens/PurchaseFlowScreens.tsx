@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { COLOR_VARIANTS, DENOMINATIONS, formatNaira } from '../data/giftCards';
-import type { Denomination, GiftCardItem, ScreenId } from '../types/giftCard';
+import type {
+  Denomination,
+  GiftCardItem,
+  PurchaseRecipientType,
+  ScreenId,
+} from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
 import { GiftCardHeroBanner } from '../components/GiftCardHeroBanner';
 import { GiftCardTabs } from '../components/GiftCardTabs';
@@ -20,7 +25,14 @@ interface PurchaseFlowProps {
   activeCount: number;
   usedCount: number;
   lastPurchasedCard: GiftCardItem;
-  onCompletePurchase: (cardDetails: { name: string; last4: string; email: string }) => void;
+  onCompletePurchase: (cardDetails: {
+    name: string;
+    last4: string;
+    email: string;
+    purchasedFor: PurchaseRecipientType;
+    recipientEmail?: string;
+    giftNote?: string;
+  }) => void;
   onShareCard: (card: GiftCardItem) => void;
   onCopyCode: (code: string) => void;
   copiedCode: string | null;
@@ -44,6 +56,9 @@ export function PurchaseFlowScreens({
   const [expiryDate, setExpiryDate] = useState('08 / 28');
   const [cvv, setCvv] = useState('•••');
   const [receiptEmail, setReceiptEmail] = useState('nneka.okafor@example.com');
+  const [purchasedFor, setPurchasedFor] = useState<PurchaseRecipientType>('self');
+  const [recipientEmail, setRecipientEmail] = useState('');
+  const [giftNote, setGiftNote] = useState('');
 
   const getLast4 = () => {
     const digits = cardNumber.replace(/\D/g, '');
@@ -225,6 +240,79 @@ export function PurchaseFlowScreens({
               {selectedDenom.label}
             </p>
             <div className="bg-[#ebebeb] h-px w-full" />
+
+            {/* Who is this gift card for? */}
+            <div className="flex flex-col gap-[12px] w-full">
+              <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
+                Who is this gift card for?
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px] w-full">
+                <button
+                  type="button"
+                  onClick={() => setPurchasedFor('self')}
+                  className={`flex flex-col gap-[6px] items-start p-[14px] rounded-[12px] text-left cursor-pointer transition-colors ${
+                    purchasedFor === 'self'
+                      ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
+                      : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
+                  }`}
+                >
+                  <span className="font-archivo font-semibold text-[14.5px]">
+                    {purchasedFor === 'self' ? '● ' : '○ '}For myself
+                  </span>
+                  <span className="font-archivo text-[12.5px] leading-[1.3]">
+                    Appears in your dashboard right after payment.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPurchasedFor('other')}
+                  className={`flex flex-col gap-[6px] items-start p-[14px] rounded-[12px] text-left cursor-pointer transition-colors ${
+                    purchasedFor === 'other'
+                      ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
+                      : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
+                  }`}
+                >
+                  <span className="font-archivo font-semibold text-[14.5px]">
+                    {purchasedFor === 'other' ? '● ' : '○ '}For another user
+                  </span>
+                  <span className="font-archivo text-[12.5px] leading-[1.3]">
+                    Add email (optional) or get a shareable link &amp; code.
+                  </span>
+                </button>
+              </div>
+
+              {purchasedFor === 'other' && (
+                <div className="flex flex-col gap-[12px] pt-[4px] w-full">
+                  <label className="flex flex-col gap-[6px] w-full">
+                    <span className="font-archivo font-medium text-[13.5px] text-[#344054]">
+                      Recipient email (optional)
+                    </span>
+                    <input
+                      type="email"
+                      value={recipientEmail}
+                      onChange={(e) => setRecipientEmail(e.target.value)}
+                      placeholder="Leave blank to generate a shareable link & code"
+                      className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] placeholder:text-[#667085] outline-none focus:border-[#1b7a10]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-[6px] w-full">
+                    <span className="font-archivo font-medium text-[13.5px] text-[#344054]">
+                      Personal note (optional)
+                    </span>
+                    <input
+                      type="text"
+                      value={giftNote}
+                      onChange={(e) => setGiftNote(e.target.value)}
+                      placeholder="e.g. Happy birthday! Enjoy on Connect Nigeria."
+                      className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] placeholder:text-[#667085] outline-none focus:border-[#1b7a10]"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-[#ebebeb] h-px w-full" />
             <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
               Share with one person only
             </h3>
@@ -381,6 +469,15 @@ export function PurchaseFlowScreens({
               <span className="font-archivo font-medium text-[#010817]">{selectedDenom.label}</span>
             </div>
 
+            <div className="flex items-start justify-between text-[14px] w-full">
+              <span className="font-archivo text-[#6c727f]">Recipient</span>
+              <span className="font-archivo font-medium text-[#010817] text-right">
+                {purchasedFor === 'self'
+                  ? 'For myself (Dashboard)'
+                  : recipientEmail.trim() || 'Another user (Link & code)'}
+              </span>
+            </div>
+
             <div className="bg-[#ebebeb] h-px w-full" />
 
             <div className="flex items-start justify-between font-archivo font-semibold text-[16.8px] text-[#010817] w-full">
@@ -400,6 +497,15 @@ export function PurchaseFlowScreens({
                     name: nameOnCard,
                     last4: getLast4(),
                     email: receiptEmail,
+                    purchasedFor,
+                    recipientEmail:
+                      purchasedFor === 'other' && recipientEmail.trim()
+                        ? recipientEmail.trim()
+                        : undefined,
+                    giftNote:
+                      purchasedFor === 'other' && giftNote.trim()
+                        ? giftNote.trim()
+                        : undefined,
                   })
                 }
               >
@@ -427,7 +533,12 @@ export function PurchaseFlowScreens({
   }
 
   if (screen === '04-purchase-success') {
-    const isCopied = copiedCode === lastPurchasedCard.code;
+    const isForOther = lastPurchasedCard.purchasedFor === 'other';
+    const shareLink =
+      lastPurchasedCard.shareableLink ||
+      `https://giftcard-three-ivory.vercel.app/gift-cards/share?code=${lastPurchasedCard.code}`;
+    const isCodeCopied = copiedCode === lastPurchasedCard.code;
+    const isLinkCopied = copiedCode === shareLink;
 
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
@@ -447,7 +558,11 @@ export function PurchaseFlowScreens({
             Your gift card is ready
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Payment successful. Your card is now under Active.
+            {isForOther
+              ? lastPurchasedCard.recipientEmail
+                ? `Payment successful. We sent the gift card to ${lastPurchasedCard.recipientEmail}, and you can also share the link or code below.`
+                : 'Payment successful. Share the link or gift card code below with your recipient.'
+              : 'Payment successful. Your gift card is now in your dashboard and Active gift cards.'}
           </p>
         </div>
 
@@ -455,7 +570,9 @@ export function PurchaseFlowScreens({
           <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
             <img src={successCheck} alt="Purchase successful" className="size-[48px]" />
             <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              A little thought. A lot of possibility.
+              {isForOther
+                ? 'Ready to share with your recipient'
+                : 'Added to your dashboard'}
             </h2>
 
             <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
@@ -463,34 +580,65 @@ export function PurchaseFlowScreens({
                 {formatNaira(lastPurchasedCard.initialValue)}
               </p>
               <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                CN gift card · Not yet redeemed
+                {isForOther
+                  ? lastPurchasedCard.recipientEmail
+                    ? `Emailed to ${lastPurchasedCard.recipientEmail} · Not yet redeemed`
+                    : 'Purchased for another user · Share link or code below'
+                  : 'Saved to your Active gift cards · Ready to spend'}
               </p>
             </div>
 
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Gift card code
-            </p>
-            <p className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              {lastPurchasedCard.code}
-            </p>
+            <div className="flex flex-col gap-[6px] w-full">
+              <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                Gift card code
+              </p>
+              <p className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
+                {lastPurchasedCard.code}
+              </p>
+            </div>
 
-            <div className="flex flex-wrap gap-[16px] w-full">
+            {isForOther && (
+              <div className="flex flex-col gap-[8px] w-full">
+                <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
+                  Shareable gift link
+                </p>
+                <div className="bg-[#f4f4f4] border border-[#d0d5dd] rounded-[8px] px-[14px] py-[10px] font-archivo text-[13.5px] text-[#010817] break-all w-full">
+                  {shareLink}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-[12px] w-full">
               <ActionButton
                 variant="secondary"
                 onClick={() => onCopyCode(lastPurchasedCard.code)}
               >
-                {isCopied ? 'Code copied' : 'Copy code'}
+                {isCodeCopied ? 'Code copied' : 'Copy code'}
               </ActionButton>
+              {isForOther && (
+                <ActionButton
+                  variant="secondary"
+                  onClick={() => onCopyCode(shareLink)}
+                >
+                  {isLinkCopied ? 'Link copied' : 'Copy shareable link'}
+                </ActionButton>
+              )}
               <ActionButton
                 variant="primary"
-                onClick={() => onShareCard(lastPurchasedCard)}
+                onClick={() =>
+                  isForOther
+                    ? onShareCard(lastPurchasedCard)
+                    : onNavigate('00-dashboard')
+                }
               >
-                Share gift card
+                {isForOther ? 'Share gift card' : 'Go to Dashboard'}
               </ActionButton>
             </div>
 
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Only share this code with your intended recipient.
+              {isForOther
+                ? 'Only share this code or link with your intended recipient.'
+                : 'Your card is ready to use at checkout on Connect Nigeria and Quote Request.'}
             </p>
           </div>
 
@@ -608,6 +756,15 @@ export function PurchaseFlowScreens({
                 name: nameOnCard,
                 last4: getLast4(),
                 email: receiptEmail,
+                purchasedFor,
+                recipientEmail:
+                  purchasedFor === 'other' && recipientEmail.trim()
+                    ? recipientEmail.trim()
+                    : undefined,
+                giftNote:
+                  purchasedFor === 'other' && giftNote.trim()
+                    ? giftNote.trim()
+                    : undefined,
               })
             }
           >

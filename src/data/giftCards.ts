@@ -95,7 +95,9 @@ export const INITIAL_USED_CARDS: GiftCardItem[] = [
 ];
 
 export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
-  { id: '00-dashboard', code: '00', label: 'Dashboard (Home)' },
+  { id: '23-cn-landing', code: '00', label: 'Connect Nigeria Home (Landing)' },
+  { id: '24-product-detail', code: '00b', label: 'Product Detail Page' },
+  { id: '00-dashboard', code: '00c', label: 'User Dashboard' },
   { id: '01-available', code: '01', label: 'Available' },
   { id: '02-buy', code: '02', label: 'Buy a gift card' },
   { id: '03-purchase-checkout', code: '03', label: 'Purchase checkout' },
@@ -121,7 +123,7 @@ export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
 ];
 
 export const SCREEN_PATHS: Record<ScreenId, string> = {
-  '00-dashboard': '/',
+  '00-dashboard': '/dashboard',
   '01-available': '/gift-cards',
   '02-buy': '/gift-cards/buy',
   '03-purchase-checkout': '/gift-cards/checkout',
@@ -144,6 +146,8 @@ export const SCREEN_PATHS: Record<ScreenId, string> = {
   '20-gift-transfer': '/gift-cards/gift/transfer',
   '21-gift-success': '/gift-cards/gift/success',
   '22-gift-failed': '/gift-cards/gift/failed',
+  '23-cn-landing': '/',
+  '24-product-detail': '/product',
 };
 
 const PATH_TO_SCREEN: Record<string, ScreenId> = Object.fromEntries(
@@ -159,7 +163,8 @@ export function getPathFromScreen(screen: ScreenId): string {
 
 export function getScreenFromPath(pathname: string): ScreenId {
   const normalized = pathname.replace(/\/+$/, '') || '/';
-  return PATH_TO_SCREEN[normalized] || '00-dashboard';
+  if (normalized === '/home') return '23-cn-landing';
+  return PATH_TO_SCREEN[normalized] || '23-cn-landing';
 }
 
 export function formatNaira(amount: number): string {

@@ -42,7 +42,7 @@ const EXPLORE_PRODUCTS = [
     title: 'Club Connect',
     desc: 'Join an exclusive community of business owners. Access BizMix events, training, featured listings, and premium leads.',
     cta: 'Join Club Connect',
-    target: null as ScreenId | null,
+    target: '24-product-detail' as ScreenId | null,
   },
   {
     icon: prodFeature,
@@ -105,7 +105,17 @@ export function DashboardScreen({
       <aside className="bg-[#fdfdfd] border-b lg:border-b-0 lg:border-r border-[#f4f6f8] shadow-[-10px_10px_20px_0px_#ebebeb] w-full lg:w-[241px] shrink-0 flex flex-col justify-between px-[16px] py-[20px] lg:py-[24px] lg:min-h-screen">
         <div className="flex flex-col gap-[16px]">
           <div className="flex items-center justify-between w-full">
-            <img src={cnIcon} alt="Connect Nigeria" className="size-[40px]" />
+            <button
+              type="button"
+              onClick={() => onNavigate('23-cn-landing')}
+              className="flex items-center gap-[8px] cursor-pointer"
+              title="Go to Connect Nigeria Landing Page"
+            >
+              <img src={cnIcon} alt="Connect Nigeria" className="size-[40px]" />
+              <span className="font-archivo font-semibold text-[13px] text-[#1b7a10]">
+                CN Home ↗
+              </span>
+            </button>
             <button
               type="button"
               className="relative flex items-center justify-center w-[24px] h-[24px] cursor-pointer"

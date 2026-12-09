@@ -20,7 +20,7 @@ export function ScreenExplorerBar({
         <div className="w-[340px] max-h-[70vh] overflow-y-auto rounded-[12px] border border-[#d0d5dd] bg-white p-3 shadow-xl">
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#ebebeb]">
             <span className="font-archivo font-semibold text-[14px] text-[#010817]">
-              All 18 Figma Screens
+              All Screens ({SCREEN_LIST.length})
             </span>
             <button
               type="button"

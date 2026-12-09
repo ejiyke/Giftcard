@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { formatNaira } from '../data/giftCards';
 import { LOCKED_OTHER_USER_CODES } from '../data/metrics';
-import type { GiftCardItem, ScreenId } from '../types/giftCard';
+import type { CheckoutOrder, GiftCardItem, ScreenId } from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
 import alertCircle from '../assets/alert-circle.svg';
 import successCheck from '../assets/success-check.svg';
@@ -20,9 +20,19 @@ interface ServiceCheckoutProps {
   onConfirmServicePayment: (code: string, deductionAmount: number) => void;
   onRecordFailedRedemption: () => void;
   onViewHistoryForCard: (code: string) => void;
+  checkoutOrder?: CheckoutOrder;
+  onCopyCode?: (text: string) => void;
+  copiedCode?: string | null;
 }
 
-const SERVICE_TOTAL = 25000;
+const DEFAULT_ORDER: CheckoutOrder = {
+  title: 'Quote Request service',
+  category: 'Quote Request',
+  orderId: 'QR-251126-019',
+  vendor: 'Connect Nigeria',
+  total: 25000,
+  purchasedFor: 'self',
+};
 
 export function ServiceCheckoutScreens({
   screen,
@@ -32,7 +42,13 @@ export function ServiceCheckoutScreens({
   onConfirmServicePayment,
   onRecordFailedRedemption,
   onViewHistoryForCard,
+  checkoutOrder,
+  onCopyCode,
+  copiedCode,
 }: ServiceCheckoutProps) {
+  const activeOrder = checkoutOrder || DEFAULT_ORDER;
+  const SERVICE_TOTAL = activeOrder.total;
+  const [generatedGiftCode, setGeneratedGiftCode] = useState('CN-GIFT-7A4K');
   const [paymentMode, setPaymentMode] = useState<'giftcard' | 'card'>('giftcard');
   const [codeInput, setCodeInput] = useState(
     screen === '12-checkout-enter'
@@ -183,22 +199,30 @@ export function ServiceCheckoutScreens({
         <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
           <button
             type="button"
-            onClick={() => onNavigate('12-checkout-enter')}
+            onClick={() =>
+              onNavigate(activeOrder.productSlug ? '24-product-detail' : '12-checkout-enter')
+            }
             className="hover:underline cursor-pointer"
           >
-            Quote Request
+            {activeOrder.category}
           </button>
           {'  /  Payment successful'}
         </p>
 
         <div className="flex flex-col gap-[10px]">
           <h1 className="font-archivo font-semibold text-[29.03px] leading-normal text-[#010817]">
-            All paid. You’re good to go.
+            {activeOrder.purchasedFor === 'other'
+              ? 'All paid. Your gift is ready to share.'
+              : 'All paid. You’re good to go.'}
           </h1>
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            {lastPaidGiftCard > 0
-              ? 'Your payment is complete and your gift card balance has been updated.'
-              : 'Your card payment is complete.'}
+            {activeOrder.purchasedFor === 'other'
+              ? activeOrder.recipientEmail
+                ? `We emailed the gift voucher to ${activeOrder.recipientEmail}. You can also share the link or code below.`
+                : 'Share the generated link or redemption code below with your recipient.'
+              : lastPaidGiftCard > 0
+              ? 'Your order is now in your dashboard and your gift card balance has been updated.'
+              : 'Your card payment is complete and your order now appears in your dashboard.'}
           </p>
         </div>
 
@@ -206,11 +230,70 @@ export function ServiceCheckoutScreens({
           <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
             <img src={successCheck} alt="Payment successful" className="size-[48px]" />
             <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              ₦25,000 paid successfully
+              {formatNaira(SERVICE_TOTAL)} paid successfully
             </h2>
             <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Quote Request service · Order QR-251126-019
+              {activeOrder.title} · Order {activeOrder.orderId}
             </p>
+
+            {activeOrder.purchasedFor === 'other' && (
+              <div className="bg-[#f0faf0] border border-[#cde8c8] rounded-[12px] p-[20px] flex flex-col gap-[12px] w-full">
+                <p className="font-archivo font-semibold text-[16px] text-[#010817]">
+                  Gift delivery details
+                </p>
+                {activeOrder.recipientEmail && (
+                  <p className="font-archivo text-[13px] text-[#1b7a10] font-medium">
+                    ✓ Sent to {activeOrder.recipientEmail}
+                  </p>
+                )}
+                {activeOrder.giftNote && (
+                  <p className="font-archivo text-[13px] text-[#475467] italic">
+                    “{activeOrder.giftNote}”
+                  </p>
+                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px] bg-white border border-[#d0d5dd] rounded-[10px] px-[14px] py-[10px]">
+                  <div>
+                    <p className="font-archivo text-[12px] text-[#6c727f]">Redemption code</p>
+                    <p className="font-archivo font-bold text-[16px] text-[#010817]">
+                      {generatedGiftCode}
+                    </p>
+                  </div>
+                  <ActionButton
+                    variant="secondary"
+                    onClick={() => onCopyCode?.(generatedGiftCode)}
+                    className="!px-[12px] !py-[6px] !text-[13px]"
+                  >
+                    {copiedCode === generatedGiftCode ? '✓ Copied code' : 'Copy code'}
+                  </ActionButton>
+                </div>
+                {(() => {
+                  const origin =
+                    typeof window !== 'undefined'
+                      ? window.location.origin
+                      : 'https://giftcard-three-ivory.vercel.app';
+                  const shareLink = `${origin}/product?slug=${
+                    activeOrder.productSlug || 'quote-request-service'
+                  }&gift=${generatedGiftCode}`;
+                  return (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px] bg-white border border-[#d0d5dd] rounded-[10px] px-[14px] py-[10px]">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-archivo text-[12px] text-[#6c727f]">Shareable link</p>
+                        <p className="font-archivo text-[13px] font-medium text-[#010817] truncate">
+                          {shareLink}
+                        </p>
+                      </div>
+                      <ActionButton
+                        variant="secondary"
+                        onClick={() => onCopyCode?.(shareLink)}
+                        className="!px-[12px] !py-[6px] !text-[13px] shrink-0"
+                      >
+                        {copiedCode === shareLink ? '✓ Copied link' : 'Copy link'}
+                      </ActionButton>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
 
             <div className="bg-[#ebebeb] h-px w-full" />
 
@@ -228,26 +311,34 @@ export function ServiceCheckoutScreens({
             </div>
             <div className="flex items-start justify-between font-archivo font-semibold text-[16.8px] text-[#010817] w-full">
               <span>Total paid</span>
-              <span>₦25,000</span>
+              <span>{formatNaira(SERVICE_TOTAL)}</span>
             </div>
 
             <div className="bg-[#ebebeb] h-px w-full" />
 
             <div className="flex items-start justify-between text-[14px] w-full">
+              <span className="font-archivo text-[#6c727f]">Recipient</span>
+              <span className="font-archivo font-medium text-[#010817]">
+                {activeOrder.purchasedFor === 'other'
+                  ? activeOrder.recipientEmail || 'Another user (link / code)'
+                  : 'For myself (Dashboard)'}
+              </span>
+            </div>
+            <div className="flex items-start justify-between text-[14px] w-full">
               <span className="font-archivo text-[#6c727f]">Payment date</span>
-              <span className="font-archivo font-medium text-[#010817]">02 Dec 2026</span>
+              <span className="font-archivo font-medium text-[#010817]">08 Dec 2026</span>
             </div>
             <div className="flex items-start justify-between text-[14px] w-full">
               <span className="font-archivo text-[#6c727f]">Reference</span>
-              <span className="font-archivo font-medium text-[#010817]">PAY-021226-019</span>
+              <span className="font-archivo font-medium text-[#010817]">PAY-081226-019</span>
             </div>
 
             <div className="flex flex-wrap gap-[16px] w-full">
-              <ActionButton variant="primary" onClick={() => onNavigate('06-active')}>
-                View order
+              <ActionButton variant="primary" onClick={() => onNavigate('00-dashboard')}>
+                {activeOrder.purchasedFor === 'other' ? 'Go to dashboard' : 'View in dashboard'}
               </ActionButton>
-              <ActionButton variant="secondary" onClick={() => onNavigate('01-available')}>
-                Back to gift cards
+              <ActionButton variant="secondary" onClick={() => onNavigate('23-cn-landing')}>
+                Back to Connect Nigeria
               </ActionButton>
             </div>
           </div>
@@ -284,7 +375,7 @@ export function ServiceCheckoutScreens({
                 Payment history updated
               </h3>
               <div className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
-                <p className="mb-0">02 Dec 2026 · Quote Request service</p>
+                <p className="mb-0">08 Dec 2026 · {activeOrder.title}</p>
                 <p>
                   −{formatNaira(lastPaidGiftCard)} · Balance after {formatNaira(newBalance)}
                 </p>
@@ -331,7 +422,16 @@ export function ServiceCheckoutScreens({
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
       <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
-        {'Quote Request  /  Checkout'}
+        <button
+          type="button"
+          onClick={() =>
+            onNavigate(activeOrder.productSlug ? '24-product-detail' : '23-cn-landing')
+          }
+          className="hover:underline cursor-pointer"
+        >
+          {activeOrder.category}
+        </button>
+        {'  /  Checkout'}
       </p>
 
       <div className="flex flex-col gap-[10px]">
@@ -557,11 +657,16 @@ export function ServiceCheckoutScreens({
             Order summary
           </h2>
           <p className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-            Quote Request service
+            {activeOrder.title}
           </p>
           <div className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            <p className="mb-0">Order QR-251126-019</p>
-            <p>Connect Nigeria</p>
+            <p className="mb-0">Order {activeOrder.orderId}</p>
+            <p className="mb-0">{activeOrder.vendor}</p>
+            <p className="mt-[4px] font-medium text-[#010817]">
+              {activeOrder.purchasedFor === 'other'
+                ? `Gift for: ${activeOrder.recipientEmail || 'Another user (link & code)'}`
+                : 'For myself (Appears in dashboard)'}
+            </p>
           </div>
 
           <div className="bg-[#ebebeb] h-px w-full" />
@@ -623,6 +728,10 @@ export function ServiceCheckoutScreens({
               const targetCode = codeInput.trim().toUpperCase() || 'CN-7K9M-4P2X';
               setLastPaidGiftCard(deduction);
               setLastPaidCode(targetCode);
+              if (activeOrder.purchasedFor === 'other') {
+                const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+                setGeneratedGiftCode(`CN-GIFT-${rand}`);
+              }
               if (deduction > 0) {
                 onConfirmServicePayment(targetCode, deduction);
               }
@@ -633,15 +742,20 @@ export function ServiceCheckoutScreens({
               ? 'Confirm payment'
               : isPartial
               ? `Pay remaining ${formatNaira(remainingPayable)}`
-              : 'Pay ₦25,000 by card'}
+              : `Pay ${formatNaira(SERVICE_TOTAL)} by card`}
           </ActionButton>
 
           <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
             Nothing is deducted until your payment succeeds.
           </p>
 
-          <ActionButton variant="secondary" onClick={() => onNavigate('01-available')}>
-            Back to order
+          <ActionButton
+            variant="secondary"
+            onClick={() =>
+              onNavigate(activeOrder.productSlug ? '24-product-detail' : '01-available')
+            }
+          >
+            {activeOrder.productSlug ? 'Back to product' : 'Back to order'}
           </ActionButton>
         </div>
       </div>

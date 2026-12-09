@@ -9,14 +9,19 @@ import {
   INITIAL_USED_CARDS,
 } from './data/giftCards';
 import { INITIAL_METRICS, type GiftCardMetrics } from './data/metrics';
+import { getProductBySlug, type CNProduct } from './data/products';
+import { ConnectNigeriaLandingScreen } from './screens/ConnectNigeriaLandingScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { GiftTransferScreens } from './screens/GiftTransferScreens';
 import { ManageCardsScreens } from './screens/ManageCardsScreens';
+import { ProductDetailScreen } from './screens/ProductDetailScreen';
 import { PurchaseFlowScreens } from './screens/PurchaseFlowScreens';
 import { ServiceCheckoutScreens } from './screens/ServiceCheckoutScreens';
 import type {
+  CheckoutOrder,
   Denomination,
   GiftCardItem,
+  PurchaseRecipientType,
   ScreenId,
   TransferDetails,
 } from './types/giftCard';
@@ -25,7 +30,7 @@ export function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>(() =>
     typeof window !== 'undefined'
       ? getScreenFromPath(window.location.pathname)
-      : '00-dashboard'
+      : '23-cn-landing'
   );
 
   const navigate = (screen: ScreenId) => {
@@ -42,10 +47,23 @@ export function App() {
   useEffect(() => {
     const handlePopState = () => {
       setCurrentScreen(getScreenFromPath(window.location.pathname));
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('slug');
+      if (slug) {
+        setSelectedProduct(getProductBySlug(slug));
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+  const [selectedProduct, setSelectedProduct] = useState<CNProduct>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return getProductBySlug(params.get('slug'));
+    }
+    return getProductBySlug();
+  });
+  const [checkoutOrder, setCheckoutOrder] = useState<CheckoutOrder | undefined>(undefined);
   const [selectedDenom, setSelectedDenom] = useState<Denomination>(DENOMINATIONS[3]); // ₦25,000
   const [activeCards, setActiveCards] = useState<GiftCardItem[]>(INITIAL_ACTIVE_CARDS);
   const [usedCards, setUsedCards] = useState<GiftCardItem[]>(INITIAL_USED_CARDS);
@@ -70,23 +88,42 @@ export function App() {
     }, 2500);
   };
 
-  const handleCompletePurchase = () => {
+  const handleCompletePurchase = (details: {
+    name: string;
+    last4: string;
+    email: string;
+    purchasedFor: PurchaseRecipientType;
+    recipientEmail?: string;
+    giftNote?: string;
+  }) => {
     const randomPart = () =>
       Math.random().toString(36).substring(2, 6).toUpperCase();
+    const generatedCode =
+      selectedDenom.amount === 25000 &&
+      !activeCards.some((c) => c.code === 'CN-8R3D-6T5W')
+        ? 'CN-8R3D-6T5W'
+        : `CN-${randomPart()}-${randomPart()}`;
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://giftcard-three-ivory.vercel.app';
     const newCard: GiftCardItem = {
-      id: `CN-${randomPart()}-${randomPart()}`,
-      code:
-        selectedDenom.amount === 25000 &&
-        !activeCards.some((c) => c.code === 'CN-8R3D-6T5W')
-          ? 'CN-8R3D-6T5W'
-          : `CN-${randomPart()}-${randomPart()}`,
+      id: generatedCode,
+      code: generatedCode,
       initialValue: selectedDenom.amount,
       currentBalance: selectedDenom.amount,
-      purchasedDate: '02 Dec 2026',
+      purchasedDate: '08 Dec 2026',
       status: 'unredeemed',
       theme: selectedDenom.theme,
       artStyle: selectedDenom.artStyle,
       colorVariant: selectedDenom.colorVariant,
+      purchasedFor: details.purchasedFor,
+      recipientEmail: details.recipientEmail,
+      giftNote: details.giftNote,
+      shareableLink:
+        details.purchasedFor === 'other'
+          ? `${origin}/gift-cards/share?code=${generatedCode}`
+          : undefined,
       history: [],
     };
     setActiveCards((prev) => [newCard, ...prev]);
@@ -110,14 +147,34 @@ export function App() {
     navigate(targetScreen);
   };
 
+  const handleSelectProduct = (product: CNProduct) => {
+    setSelectedProduct(product);
+    setCurrentScreen('24-product-detail');
+    if (typeof window !== 'undefined') {
+      const nextUrl = `/product?slug=${encodeURIComponent(product.slug)}`;
+      window.history.pushState({ screen: '24-product-detail', slug: product.slug }, '', nextUrl);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+
+  const handleStartProductCheckout = (order: CheckoutOrder) => {
+    setCheckoutOrder(order);
+    navigate('12-checkout-enter');
+  };
+
+  const handleBuyGiftCardForProduct = (denom: Denomination) => {
+    setSelectedDenom(denom);
+    navigate('02-buy');
+  };
+
   const handleConfirmServicePayment = (code: string, deductionAmount: number) => {
     const target = activeCards.find((c) => c.code.toUpperCase() === code.toUpperCase());
     if (!target) return;
 
     const newBalance = Math.max(0, target.currentBalance - deductionAmount);
     const newEntry = {
-      date: '02 Dec 2026',
-      service: 'Quote Request service',
+      date: '08 Dec 2026',
+      service: checkoutOrder?.title || 'Quote Request service',
       deduction: deductionAmount,
       balanceAfter: newBalance,
     };
@@ -254,6 +311,8 @@ export function App() {
   };
 
   const isDashboard = currentScreen === '00-dashboard';
+  const isCNLanding = currentScreen === '23-cn-landing';
+  const isProductDetail = currentScreen === '24-product-detail';
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
@@ -279,12 +338,30 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && <Header onNavigate={navigate} />}
+      {!isDashboard && !isCNLanding && <Header onNavigate={navigate} />}
 
       <main className="flex-1 w-full">
         {isDashboard && (
           <DashboardScreen
             activeGiftCardCount={activeCards.length}
+            onNavigate={navigate}
+          />
+        )}
+
+        {isCNLanding && (
+          <ConnectNigeriaLandingScreen
+            activeGiftCardCount={activeCards.length}
+            onNavigate={navigate}
+            onSelectProduct={handleSelectProduct}
+          />
+        )}
+
+        {isProductDetail && (
+          <ProductDetailScreen
+            product={selectedProduct}
+            onSelectProduct={handleSelectProduct}
+            onStartProductCheckout={handleStartProductCheckout}
+            onBuyGiftCardForProduct={handleBuyGiftCardForProduct}
             onNavigate={navigate}
           />
         )}
@@ -333,17 +410,25 @@ export function App() {
           />
         )}
 
-        {!isDashboard && !isPurchaseScreen && !isManageScreen && !isGiftTransferScreen && (
-          <ServiceCheckoutScreens
-            screen={currentScreen}
-            activeCards={activeCards}
-            usedCards={usedCards}
-            onNavigate={navigate}
-            onConfirmServicePayment={handleConfirmServicePayment}
-            onRecordFailedRedemption={handleRecordFailedRedemption}
-            onViewHistoryForCard={handleViewHistoryForCard}
-          />
-        )}
+        {!isDashboard &&
+          !isCNLanding &&
+          !isProductDetail &&
+          !isPurchaseScreen &&
+          !isManageScreen &&
+          !isGiftTransferScreen && (
+            <ServiceCheckoutScreens
+              screen={currentScreen}
+              activeCards={activeCards}
+              usedCards={usedCards}
+              onNavigate={navigate}
+              onConfirmServicePayment={handleConfirmServicePayment}
+              onRecordFailedRedemption={handleRecordFailedRedemption}
+              onViewHistoryForCard={handleViewHistoryForCard}
+              checkoutOrder={checkoutOrder}
+              onCopyCode={handleCopyCode}
+              copiedCode={copiedCode}
+            />
+          )}
       </main>
 
       <ScreenExplorerBar

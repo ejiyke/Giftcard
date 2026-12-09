@@ -21,7 +21,9 @@ export type ScreenId =
   | '19-gift-select'
   | '20-gift-transfer'
   | '21-gift-success'
-  | '22-gift-failed';
+  | '22-gift-failed'
+  | '23-cn-landing'
+  | '24-product-detail';
 
 export type CardTheme = 'green' | 'peach' | 'dark';
 
@@ -69,6 +71,20 @@ export interface TransferDetails {
   transferredDate: string;
 }
 
+export type PurchaseRecipientType = 'self' | 'other';
+
+export interface CheckoutOrder {
+  title: string;
+  category: string;
+  orderId: string;
+  vendor: string;
+  total: number;
+  purchasedFor: PurchaseRecipientType;
+  recipientEmail?: string;
+  giftNote?: string;
+  productSlug?: string;
+}
+
 export interface GiftCardItem {
   id: string;
   code: string;
@@ -81,6 +97,10 @@ export interface GiftCardItem {
   theme: CardTheme;
   artStyle?: CardArtStyle;
   colorVariant?: CardColorVariant;
+  purchasedFor?: PurchaseRecipientType;
+  recipientEmail?: string;
+  giftNote?: string;
+  shareableLink?: string;
   history: PaymentHistoryItem[];
   transferDetails?: TransferDetails;
 }
