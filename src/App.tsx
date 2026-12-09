@@ -6,12 +6,14 @@ import {
   getPathFromScreen,
   getScreenFromPath,
   INITIAL_ACTIVE_CARDS,
+  INITIAL_SHARED_HISTORY,
   INITIAL_USED_CARDS,
 } from './data/giftCards';
 import { INITIAL_METRICS, type GiftCardMetrics } from './data/metrics';
 import type { HowToGuide } from './data/doubleDecember';
 import { getProductBySlug, type CNProduct } from './data/products';
 import { AdvertiseScreen } from './screens/AdvertiseScreen';
+import { ClubConnectScreen } from './screens/ClubConnectScreen';
 import { ConnectNigeriaLandingScreen } from './screens/ConnectNigeriaLandingScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { DealsDirectoryScreen } from './screens/DealsDirectoryScreen';
@@ -22,12 +24,14 @@ import { ManageCardsScreens } from './screens/ManageCardsScreens';
 import { ProductDetailScreen } from './screens/ProductDetailScreen';
 import { PurchaseFlowScreens } from './screens/PurchaseFlowScreens';
 import { ServiceCheckoutScreens } from './screens/ServiceCheckoutScreens';
+import { SharedHistoryScreen } from './screens/SharedHistoryScreen';
 import type {
   CheckoutOrder,
   Denomination,
   GiftCardItem,
   PurchaseRecipientType,
   ScreenId,
+  SharedGiftHistoryItem,
   TransferDetails,
 } from './types/giftCard';
 
@@ -73,6 +77,8 @@ export function App() {
   const [selectedDenom, setSelectedDenom] = useState<Denomination>(DENOMINATIONS[3]); // ₦25,000
   const [activeCards, setActiveCards] = useState<GiftCardItem[]>(INITIAL_ACTIVE_CARDS);
   const [usedCards, setUsedCards] = useState<GiftCardItem[]>(INITIAL_USED_CARDS);
+  const [sharedHistory, setSharedHistory] =
+    useState<SharedGiftHistoryItem[]>(INITIAL_SHARED_HISTORY);
   const [selectedCard, setSelectedCard] = useState<GiftCardItem>(INITIAL_ACTIVE_CARDS[1]);
   const [lastPurchasedCard, setLastPurchasedCard] = useState<GiftCardItem>(
     INITIAL_ACTIVE_CARDS[1]
@@ -99,6 +105,7 @@ export function App() {
     last4: string;
     email: string;
     purchasedFor: PurchaseRecipientType;
+    recipientName?: string;
     recipientEmail?: string;
     giftNote?: string;
   }) => {
@@ -118,21 +125,37 @@ export function App() {
       code: generatedCode,
       initialValue: selectedDenom.amount,
       currentBalance: selectedDenom.amount,
-      purchasedDate: '08 Dec 2026',
+      purchasedDate: '09 Dec 2026',
       status: 'unredeemed',
       theme: selectedDenom.theme,
       artStyle: selectedDenom.artStyle,
       colorVariant: selectedDenom.colorVariant,
       purchasedFor: details.purchasedFor,
+      recipientName: details.recipientName,
       recipientEmail: details.recipientEmail,
       giftNote: details.giftNote,
-      shareableLink:
-        details.purchasedFor === 'other'
-          ? `${origin}/gift-cards/share?code=${generatedCode}`
-          : undefined,
+      shareableLink: `${origin}/gift-cards/share?code=${generatedCode}`,
       history: [],
     };
     setActiveCards((prev) => [newCard, ...prev]);
+    if (details.purchasedFor === 'other') {
+      setSharedHistory((prev) => [
+        {
+          id: `SH-${Date.now()}`,
+          date: '09 Dec 2026',
+          type: 'purchased-gift',
+          cardCode: newCard.code,
+          amount: newCard.initialValue,
+          recipientName: details.recipientName,
+          recipientEmail: details.recipientEmail,
+          message: details.giftNote,
+          shareableLink: newCard.shareableLink,
+          reference: `GFT-091226-${Math.floor(1000 + Math.random() * 9000)}`,
+          status: details.recipientEmail ? 'Sent' : 'Ready to claim',
+        },
+        ...prev,
+      ]);
+    }
     setLastPurchasedCard(newCard);
     setSelectedCard(newCard);
     setMetrics((m) => ({
@@ -140,7 +163,6 @@ export function App() {
       cardsPurchased: m.cardsPurchased + 1,
       purchaseRevenue: m.purchaseRevenue + newCard.initialValue,
     }));
-    navigate('04-purchase-success');
   };
 
   const handleShareCard = (card: GiftCardItem) => {
@@ -186,14 +208,18 @@ export function App() {
     navigate('02-buy');
   };
 
-  const handleConfirmServicePayment = (code: string, deductionAmount: number) => {
+  const handleConfirmServicePayment = (
+    code: string,
+    deductionAmount: number,
+    serviceTitle?: string
+  ) => {
     const target = activeCards.find((c) => c.code.toUpperCase() === code.toUpperCase());
     if (!target) return;
 
     const newBalance = Math.max(0, target.currentBalance - deductionAmount);
     const newEntry = {
-      date: '08 Dec 2026',
-      service: checkoutOrder?.title || 'Quote Request service',
+      date: '09 Dec 2026',
+      service: serviceTitle || checkoutOrder?.title || 'Quote Request service',
       deduction: deductionAmount,
       balanceAfter: newBalance,
     };
@@ -326,6 +352,29 @@ export function App() {
       setLastTransferSummary({ card: movedCard, transfer });
     }
 
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://giftcard-three-ivory.vercel.app';
+    const sharedCode = transfer.generatedCode || target.code;
+    setSharedHistory((prev) => [
+      {
+        id: `SH-${Date.now()}`,
+        date: transfer.transferredDate,
+        type: transfer.isPartialSplit ? 'partial-split' : 'full-transfer',
+        cardCode: sharedCode,
+        sourceCardCode: transfer.isPartialSplit ? target.code : undefined,
+        amount: transfer.transferredAmount,
+        recipientName: transfer.recipientName,
+        recipientEmail: transfer.recipientEmail,
+        message: transfer.message,
+        shareableLink: `${origin}/gift-cards/share?code=${sharedCode}`,
+        reference: transfer.reference,
+        status: 'Sent',
+      },
+      ...prev,
+    ]);
+
     navigate('21-gift-success');
   };
 
@@ -336,11 +385,12 @@ export function App() {
   const isDealsDirectory = currentScreen === '26-deals-directory';
   const isAdvertise = currentScreen === '27-advertise';
   const isHowToList = currentScreen === '28-how-to-list';
+  const isSharedHistory = currentScreen === '29-shared-history';
+  const isClubConnect = currentScreen === '30-club-connect';
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
     currentScreen === '02-buy' ||
-    currentScreen === '03-purchase-checkout' ||
     currentScreen === '04-purchase-success' ||
     currentScreen === '05-payment-failed';
 
@@ -361,7 +411,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && !isCNLanding && !isDoubleDecember && (
+      {!isDashboard && !isCNLanding && !isDoubleDecember && !isClubConnect && (
         <Header
           onNavigate={navigate}
           activeGiftCardCount={activeCards.length}
@@ -425,6 +475,27 @@ export function App() {
           />
         )}
 
+        {isSharedHistory && (
+          <SharedHistoryScreen
+            history={sharedHistory}
+            activeCount={activeCards.length}
+            usedCount={usedCards.length}
+            onNavigate={navigate}
+            onCopyCode={handleCopyCode}
+            copiedCode={copiedCode}
+          />
+        )}
+
+        {isClubConnect && (
+          <ClubConnectScreen
+            activeCards={activeCards}
+            usedCards={usedCards}
+            onConfirmServicePayment={handleConfirmServicePayment}
+            onRecordFailedRedemption={handleRecordFailedRedemption}
+            onNavigate={navigate}
+          />
+        )}
+
         {isPurchaseScreen && (
           <PurchaseFlowScreens
             screen={currentScreen}
@@ -433,6 +504,7 @@ export function App() {
             onNavigate={navigate}
             activeCount={activeCards.length}
             usedCount={usedCards.length}
+            sharedCount={sharedHistory.length}
             lastPurchasedCard={lastPurchasedCard}
             onCompletePurchase={handleCompletePurchase}
             onShareCard={handleShareCard}
@@ -446,6 +518,7 @@ export function App() {
             screen={currentScreen}
             activeCards={activeCards}
             usedCards={usedCards}
+            sharedCount={sharedHistory.length}
             selectedCard={selectedCard}
             onSelectCard={handleSelectCard}
             onNavigate={navigate}
@@ -459,6 +532,7 @@ export function App() {
             screen={currentScreen}
             activeCards={activeCards}
             usedCards={usedCards}
+            sharedCount={sharedHistory.length}
             selectedCard={selectedCard}
             lastTransferSummary={lastTransferSummary}
             onSelectCardToGift={setSelectedCard}
@@ -476,6 +550,8 @@ export function App() {
           !isDealsDirectory &&
           !isAdvertise &&
           !isHowToList &&
+          !isSharedHistory &&
+          !isClubConnect &&
           !isPurchaseScreen &&
           !isManageScreen &&
           !isGiftTransferScreen && (

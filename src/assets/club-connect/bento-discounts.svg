@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="64" viewBox="0 0 48 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon">
+<path id="Vector" d="M25.172 13.172C24.422 12.4218 23.4048 12.0002 22.344 12H8C6.93913 12 5.92172 12.4214 5.17157 13.1716C4.42143 13.9217 4 14.9391 4 16V30.344C4.00023 31.4048 4.4218 32.422 5.172 33.172L22.58 50.58C23.489 51.4833 24.7185 51.9903 26 51.9903C27.2815 51.9903 28.511 51.4833 29.42 50.58L42.58 37.42C43.4833 36.511 43.9903 35.2815 43.9903 34C43.9903 32.7185 43.4833 31.489 42.58 30.58L25.172 13.172Z" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2937"/>
+<path id="Vector_2" d="M15 24C15.5523 24 16 23.5523 16 23C16 22.4477 15.5523 22 15 22C14.4477 22 14 22.4477 14 23C14 23.5523 14.4477 24 15 24Z" fill="#1F2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2937"/>
+</g>
+</svg>

@@ -139,7 +139,7 @@ export function Header({
           </button>
           <button
             type="button"
-            onClick={() => handleProductNav('club-connect-starter-membership')}
+            onClick={() => onNavigate('30-club-connect')}
             className="hover:text-[#00882a] transition-colors cursor-pointer"
           >
             Club Connect

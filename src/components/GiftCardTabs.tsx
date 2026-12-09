@@ -1,10 +1,11 @@
 import type { ScreenId } from '../types/giftCard';
 
 interface GiftCardTabsProps {
-  activeTab: 'available' | 'active' | 'used' | 'gift';
+  activeTab: 'available' | 'active' | 'used' | 'shared' | 'gift';
   availableCount: number;
   activeCount: number;
   usedCount: number;
+  sharedCount?: number;
   onSelectTab: (screen: ScreenId) => void;
 }
 
@@ -13,10 +14,11 @@ export function GiftCardTabs({
   availableCount,
   activeCount,
   usedCount,
+  sharedCount = 0,
   onSelectTab,
 }: GiftCardTabsProps) {
   const primaryTabs: {
-    key: 'available' | 'active' | 'used';
+    key: 'available' | 'active' | 'used' | 'shared';
     label: string;
     count: number;
     target: ScreenId;
@@ -29,6 +31,7 @@ export function GiftCardTabs({
       target: activeCount === 0 ? '18-empty-active' : '06-active',
     },
     { key: 'used', label: 'Inactive/Used', count: usedCount, target: '10-inactive-used' },
+    { key: 'shared', label: 'Shared History', count: sharedCount, target: '29-shared-history' },
   ];
 
   const isGiftActive = activeTab === 'gift';

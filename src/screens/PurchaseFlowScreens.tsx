@@ -16,7 +16,6 @@ interface PurchaseFlowProps {
   screen:
     | '01-available'
     | '02-buy'
-    | '03-purchase-checkout'
     | '04-purchase-success'
     | '05-payment-failed';
   selectedDenom: Denomination;
@@ -24,12 +23,14 @@ interface PurchaseFlowProps {
   onNavigate: (screen: ScreenId) => void;
   activeCount: number;
   usedCount: number;
+  sharedCount?: number;
   lastPurchasedCard: GiftCardItem;
   onCompletePurchase: (cardDetails: {
     name: string;
     last4: string;
     email: string;
     purchasedFor: PurchaseRecipientType;
+    recipientName?: string;
     recipientEmail?: string;
     giftNote?: string;
   }) => void;
@@ -45,25 +46,19 @@ export function PurchaseFlowScreens({
   onNavigate,
   activeCount,
   usedCount,
+  sharedCount = 0,
   lastPurchasedCard,
   onCompletePurchase,
   onShareCard,
   onCopyCode,
   copiedCode,
 }: PurchaseFlowProps) {
-  const [nameOnCard, setNameOnCard] = useState('Nneka Okafor');
-  const [cardNumber, setCardNumber] = useState('4242  4242  4242  4242');
-  const [expiryDate, setExpiryDate] = useState('08 / 28');
-  const [cvv, setCvv] = useState('•••');
   const [receiptEmail, setReceiptEmail] = useState('nneka.okafor@example.com');
-  const [purchasedFor, setPurchasedFor] = useState<PurchaseRecipientType>('self');
+  const [purchasedFor, setPurchasedFor] = useState<PurchaseRecipientType>('other');
+  const [recipientName, setRecipientName] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
   const [giftNote, setGiftNote] = useState('');
-
-  const getLast4 = () => {
-    const digits = cardNumber.replace(/\D/g, '');
-    return digits.length >= 4 ? digits.slice(-4) : '4242';
-  };
+  const [buyFormError, setBuyFormError] = useState<string | null>(null);
 
   if (screen === '01-available') {
     const row1 = DENOMINATIONS.slice(0, 3);
@@ -91,6 +86,7 @@ export function PurchaseFlowScreens({
           availableCount={DENOMINATIONS.length}
           activeCount={activeCount}
           usedCount={usedCount}
+          sharedCount={sharedCount}
           onSelectTab={onNavigate}
         />
 
@@ -126,378 +122,319 @@ export function PurchaseFlowScreens({
 
   if (screen === '02-buy') {
     return (
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
-        <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
-          <button
-            type="button"
-            onClick={() => onNavigate('01-available')}
-            className="hover:underline cursor-pointer"
-          >
-            Gift cards
-          </button>
-          {'  /  Buy a gift card'}
-        </p>
-
-        <div className="flex flex-col gap-[10px]">
-          <h1 className="font-archivo font-semibold text-[29.03px] leading-normal text-[#010817]">
-            A thoughtful gift, made simple
-          </h1>
-          <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            Review your gift card before continuing.
+      <div className="min-h-screen bg-[#F6F7F9]">
+        <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-[24px] px-[20px] md:px-[48px] pt-[32px] pb-[56px]">
+          <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#4F5A52] whitespace-pre-wrap">
+            <button
+              type="button"
+              onClick={() => onNavigate('01-available')}
+              className="hover:text-[#2F7D1A] hover:underline cursor-pointer"
+            >
+              ← Gift cards
+            </button>
+            {'  /  Send a gift card'}
           </p>
-        </div>
 
-        <div className="flex flex-col lg:flex-row gap-[32px] items-start w-full">
-          <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
-            <GiftCardVisual
-              amount={selectedDenom.amount}
-              theme={selectedDenom.theme}
-              artStyle={selectedDenom.artStyle}
-              colorVariant={selectedDenom.colorVariant}
-              label={selectedDenom.occasion}
-            />
-            <div className="flex flex-col gap-[10px] w-full">
-              <p className="font-archivo font-medium text-[13px] text-[#6c727f]">
-                Choose a card design
-              </p>
-              <div className="flex flex-wrap gap-[8px]">
-                {DENOMINATIONS.map((d) => {
-                  const isChosen = selectedDenom.artStyle === d.artStyle;
-                  return (
-                    <button
-                      key={d.artStyle}
-                      type="button"
-                      onClick={() =>
-                        onSelectDenom({
-                          ...selectedDenom,
-                          artStyle: d.artStyle,
-                          occasion: d.occasion,
-                          theme: d.theme,
-                        })
-                      }
-                      className={`px-[12px] py-[6px] rounded-full font-archivo text-[13px] transition-colors cursor-pointer ${
-                        isChosen
-                          ? 'bg-[#010817] text-white font-semibold'
-                          : 'bg-[#f4f4f4] text-[#344054] hover:bg-[#ebebeb]'
-                      }`}
-                    >
-                      {d.occasion}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="flex flex-col gap-[10px] w-full">
-              <p className="font-archivo font-medium text-[13px] text-[#6c727f]">
-                Choose a color variant
-              </p>
-              <div className="flex flex-wrap gap-[8px]">
-                {COLOR_VARIANTS.map((v) => {
-                  const activeVariant = (selectedDenom.colorVariant || 'original') === v.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() =>
-                        onSelectDenom({
-                          ...selectedDenom,
-                          colorVariant: v.id,
-                        })
-                      }
-                      className={`inline-flex items-center gap-[6px] px-[12px] py-[6px] rounded-full font-archivo text-[13px] transition-colors cursor-pointer ${
-                        activeVariant
-                          ? 'bg-[#010817] text-white font-semibold'
-                          : 'bg-[#f4f4f4] text-[#344054] hover:bg-[#ebebeb]'
-                      }`}
-                    >
-                      <span
-                        className="inline-block size-[10px] rounded-full ring-1 ring-black/15"
-                        style={{ backgroundColor: v.swatch }}
-                      />
-                      <span>{v.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              One card. Plenty of possibilities.
-            </h2>
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
-              Put it towards services on Connect Nigeria or Quote Request. Use the balance in full
-              or across multiple payments.
+          <div className="flex flex-col gap-[8px]">
+            <h1 className="font-archivo font-bold text-[30px] sm:text-[34px] leading-tight text-[#0E1B12]">
+              {selectedDenom.occasion} gift card
+            </h1>
+            <p className="font-archivo font-normal text-[15px] text-[#4F5A52]">
+              Pick an amount, personalize the card, and send it in seconds.
             </p>
           </div>
 
-          <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
-            <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              {selectedDenom.label} gift card
-            </h2>
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Gift card value
-            </p>
-            <p className="font-archivo font-semibold text-[29.03px] leading-normal text-[#010817]">
-              {selectedDenom.label}
-            </p>
-            <div className="bg-[#ebebeb] h-px w-full" />
+          <div className="flex flex-col lg:flex-row gap-[28px] items-start w-full">
+            <div className="bg-white border border-[#E4E7E2] flex flex-1 flex-col gap-[22px] items-start p-[28px] rounded-[18px] w-full">
+              <GiftCardVisual
+                amount={selectedDenom.amount}
+                theme={selectedDenom.theme}
+                artStyle={selectedDenom.artStyle}
+                colorVariant={selectedDenom.colorVariant}
+                label={selectedDenom.occasion}
+              />
 
-            {/* Who is this gift card for? */}
-            <div className="flex flex-col gap-[12px] w-full">
-              <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-                Who is this gift card for?
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px] w-full">
-                <button
-                  type="button"
-                  onClick={() => setPurchasedFor('self')}
-                  className={`flex flex-col gap-[6px] items-start p-[14px] rounded-[12px] text-left cursor-pointer transition-colors ${
-                    purchasedFor === 'self'
-                      ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
-                      : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
-                  }`}
-                >
-                  <span className="font-archivo font-semibold text-[14.5px]">
-                    {purchasedFor === 'self' ? '● ' : '○ '}For myself
-                  </span>
-                  <span className="font-archivo text-[12.5px] leading-[1.3]">
-                    Appears in your dashboard right after payment.
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPurchasedFor('other')}
-                  className={`flex flex-col gap-[6px] items-start p-[14px] rounded-[12px] text-left cursor-pointer transition-colors ${
-                    purchasedFor === 'other'
-                      ? 'bg-[#d7f1d3] ring-1 ring-[#1b7a10]/30 text-[#010817]'
-                      : 'bg-[#f4f4f4] text-[#4f5a52] hover:bg-[#ebebeb]'
-                  }`}
-                >
-                  <span className="font-archivo font-semibold text-[14.5px]">
-                    {purchasedFor === 'other' ? '● ' : '○ '}For another user
-                  </span>
-                  <span className="font-archivo text-[12.5px] leading-[1.3]">
-                    Add email (optional) or get a shareable link &amp; code.
-                  </span>
-                </button>
-              </div>
-
-              {purchasedFor === 'other' && (
-                <div className="flex flex-col gap-[12px] pt-[4px] w-full">
-                  <label className="flex flex-col gap-[6px] w-full">
-                    <span className="font-archivo font-medium text-[13.5px] text-[#344054]">
-                      Recipient email (optional)
-                    </span>
-                    <input
-                      type="email"
-                      value={recipientEmail}
-                      onChange={(e) => setRecipientEmail(e.target.value)}
-                      placeholder="Leave blank to generate a shareable link & code"
-                      className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] placeholder:text-[#667085] outline-none focus:border-[#1b7a10]"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-[6px] w-full">
-                    <span className="font-archivo font-medium text-[13.5px] text-[#344054]">
-                      Personal note (optional)
-                    </span>
-                    <input
-                      type="text"
-                      value={giftNote}
-                      onChange={(e) => setGiftNote(e.target.value)}
-                      placeholder="e.g. Happy birthday! Enjoy on Connect Nigeria."
-                      className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[15px] text-[#101828] placeholder:text-[#667085] outline-none focus:border-[#1b7a10]"
-                    />
-                  </label>
+              {/* Amount selector pills */}
+              <div className="flex flex-col gap-[10px] w-full">
+                <p className="font-archivo font-medium text-[14px] text-[#0E1B12]">
+                  Choose an amount
+                </p>
+                <div className="grid grid-cols-3 gap-[8px] w-full">
+                  {DENOMINATIONS.map((d) => {
+                    const isSelected = selectedDenom.amount === d.amount;
+                    return (
+                      <button
+                        key={d.amount}
+                        type="button"
+                        onClick={() =>
+                          onSelectDenom({
+                            ...selectedDenom,
+                            amount: d.amount,
+                            label: d.label,
+                          })
+                        }
+                        className={`h-[44px] rounded-full font-archivo text-[14.5px] transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#2F7D1A] text-white font-semibold'
+                            : 'bg-[#F6F7F4] text-[#0E1B12] font-medium hover:bg-[#EAECE6]'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
+
+              <div className="flex flex-col gap-[10px] w-full">
+                <p className="font-archivo font-medium text-[14px] text-[#0E1B12]">
+                  Card design
+                </p>
+                <div className="flex flex-wrap gap-[8px]">
+                  {DENOMINATIONS.map((d) => {
+                    const isChosen = selectedDenom.artStyle === d.artStyle;
+                    return (
+                      <button
+                        key={d.artStyle}
+                        type="button"
+                        onClick={() =>
+                          onSelectDenom({
+                            ...selectedDenom,
+                            artStyle: d.artStyle,
+                            occasion: d.occasion,
+                            theme: d.theme,
+                          })
+                        }
+                        className={`px-[14px] py-[7px] rounded-full font-archivo text-[13px] transition-colors cursor-pointer ${
+                          isChosen
+                            ? 'bg-[#0E1B12] text-white font-semibold'
+                            : 'bg-[#F6F7F4] text-[#4F5A52] hover:bg-[#EAECE6]'
+                        }`}
+                      >
+                        {d.occasion}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[10px] w-full">
+                <p className="font-archivo font-medium text-[14px] text-[#0E1B12]">
+                  Color theme
+                </p>
+                <div className="flex flex-wrap gap-[8px]">
+                  {COLOR_VARIANTS.map((v) => {
+                    const activeVariant = (selectedDenom.colorVariant || 'original') === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() =>
+                          onSelectDenom({
+                            ...selectedDenom,
+                            colorVariant: v.id,
+                          })
+                        }
+                        className={`inline-flex items-center gap-[6px] px-[14px] py-[7px] rounded-full font-archivo text-[13px] transition-colors cursor-pointer ${
+                          activeVariant
+                            ? 'bg-[#0E1B12] text-white font-semibold'
+                            : 'bg-[#F6F7F4] text-[#4F5A52] hover:bg-[#EAECE6]'
+                        }`}
+                      >
+                        <span
+                          className="inline-block size-[10px] rounded-full ring-1 ring-black/15"
+                          style={{ backgroundColor: v.swatch }}
+                        />
+                        <span>{v.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <div className="bg-[#ebebeb] h-px w-full" />
-            <h3 className="font-archivo font-semibold text-[16.8px] leading-normal text-[#010817]">
-              Share with one person only
-            </h3>
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#010817]">
-              This card can be used by only one recipient. The first person to successfully redeem
-              the code becomes its recipient, and the remaining balance is locked to them.
-            </p>
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Keep the code private. Only share it with the person you want to receive the gift.
-            </p>
-            <div className="flex flex-wrap gap-[16px]">
-              <ActionButton
-                variant="primary"
-                onClick={() => onNavigate('03-purchase-checkout')}
-              >
-                Continue to checkout
-              </ActionButton>
-              <ActionButton
-                variant="secondary"
-                onClick={() => onNavigate('01-available')}
-              >
-                Choose another value
-              </ActionButton>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-[#d7f1d3] flex flex-col gap-[8px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
-          <p className="font-archivo font-semibold text-[16.8px] leading-normal">How it works</p>
-          <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-            Choose a card → Complete payment → Find it under Active → Copy or share the code.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (screen === '03-purchase-checkout') {
-    return (
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] md:px-[128px] pt-[32px] pb-[48px]">
-        <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f] whitespace-pre-wrap">
-          <button
-            type="button"
-            onClick={() => onNavigate('01-available')}
-            className="hover:underline cursor-pointer"
-          >
-            Gift cards
-          </button>
-          {'  /  Checkout'}
-        </p>
-
-        <div className="flex flex-col gap-[10px]">
-          <h1 className="font-archivo font-semibold text-[29.03px] leading-normal text-[#010817]">
-            Complete your purchase
-          </h1>
-          <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-            A little generosity is just one payment away.
-          </p>
-        </div>
-
-        <div className="flex flex-col lg:flex-row gap-[32px] items-start w-full">
-          <div className="bg-white flex flex-1 flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full">
-            <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              Payment method
-            </h2>
-
-            <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
-              <p className="font-archivo font-semibold text-[16.8px] leading-normal whitespace-pre-wrap">
-                {'●  Debit or credit card'}
+            <div className="bg-white border border-[#E4E7E2] flex flex-1 flex-col gap-[22px] items-start p-[28px] sm:p-[32px] rounded-[18px] w-full">
+            {/* Who is it for? Segmented Pill */}
+            <div className="flex flex-col gap-[12px] w-full">
+              <p className="font-archivo font-medium text-[15px] text-[#010817]">
+                Who is it for?
               </p>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                Pay securely with your bank card.
-              </p>
+              <div
+                role="tablist"
+                aria-label="Gift card delivery method"
+                className="grid grid-cols-2 rounded-full bg-[#f4f5f2] p-[4px] w-full"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={purchasedFor === 'other'}
+                  onClick={() => {
+                    setPurchasedFor('other');
+                    setBuyFormError(null);
+                  }}
+                  className={`min-h-[44px] rounded-full px-[16px] py-[10px] font-archivo text-[15px] transition-all cursor-pointer ${
+                    purchasedFor === 'other'
+                      ? 'bg-white text-[#010817] font-semibold shadow-[0px_1px_4px_rgba(16,24,40,0.08)]'
+                      : 'text-[#5c645a] font-medium hover:text-[#010817]'
+                  }`}
+                >
+                  Email it to them
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={purchasedFor === 'self'}
+                  onClick={() => {
+                    setPurchasedFor('self');
+                    setBuyFormError(null);
+                  }}
+                  className={`min-h-[44px] rounded-full px-[16px] py-[10px] font-archivo text-[15px] transition-all cursor-pointer ${
+                    purchasedFor === 'self'
+                      ? 'bg-white text-[#010817] font-semibold shadow-[0px_1px_4px_rgba(16,24,40,0.08)]'
+                      : 'text-[#5c645a] font-medium hover:text-[#010817]'
+                  }`}
+                >
+                  I’ll give it myself
+                </button>
+              </div>
             </div>
 
-            <label className="flex flex-col gap-[6px] w-full">
-              <span className="font-archivo font-medium text-[14px] text-[#344054]">
-                Name on card
-              </span>
-              <input
-                type="text"
-                value={nameOnCard}
-                onChange={(e) => setNameOnCard(e.target.value)}
-                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
-              />
-            </label>
+            {purchasedFor === 'other' ? (
+              <div className="flex flex-col gap-[18px] w-full">
+                <label className="flex flex-col gap-[8px] w-full">
+                  <span className="font-archivo font-medium text-[14.5px] text-[#010817]">
+                    Their name
+                  </span>
+                  <input
+                    type="text"
+                    value={recipientName}
+                    onChange={(e) => {
+                      setRecipientName(e.target.value);
+                      if (buyFormError) setBuyFormError(null);
+                    }}
+                    placeholder="Ejike"
+                    className="w-full rounded-[16px] bg-[#f1f2ee] px-[18px] py-[14px] font-archivo text-[16px] text-[#010817] placeholder:text-[#868e83] outline-none focus:ring-2 focus:ring-[#4a7c2c]/40 transition-shadow"
+                  />
+                </label>
 
-            <label className="flex flex-col gap-[6px] w-full">
-              <span className="font-archivo font-medium text-[14px] text-[#344054]">
-                Card number
-              </span>
-              <input
-                type="text"
-                value={cardNumber}
-                onChange={(e) => setCardNumber(e.target.value)}
-                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
-              />
-            </label>
+                <label className="flex flex-col gap-[8px] w-full">
+                  <span className="font-archivo font-medium text-[14.5px] text-[#010817]">
+                    Their email
+                  </span>
+                  <input
+                    type="email"
+                    value={recipientEmail}
+                    onChange={(e) => {
+                      setRecipientEmail(e.target.value);
+                      if (buyFormError) setBuyFormError(null);
+                    }}
+                    placeholder="name@example.com"
+                    className="w-full rounded-[16px] bg-[#f1f2ee] px-[18px] py-[14px] font-archivo text-[16px] text-[#010817] placeholder:text-[#868e83] outline-none focus:ring-2 focus:ring-[#4a7c2c]/40 transition-shadow"
+                  />
+                </label>
 
-            <div className="flex flex-col sm:flex-row gap-[20px] w-full">
-              <label className="flex flex-1 flex-col gap-[6px]">
-                <span className="font-archivo font-medium text-[14px] text-[#344054]">
-                  Expiry date
+                <label className="flex flex-col gap-[8px] w-full">
+                  <span className="font-archivo font-medium text-[14.5px] text-[#010817]">
+                    Personal note{' '}
+                    <span className="font-normal text-[#6c727f]">(optional)</span>
+                  </span>
+                  <input
+                    type="text"
+                    value={giftNote}
+                    onChange={(e) => setGiftNote(e.target.value)}
+                    placeholder="Enjoy on Connect Nigeria!"
+                    className="w-full rounded-[16px] bg-[#f1f2ee] px-[18px] py-[14px] font-archivo text-[15px] text-[#010817] placeholder:text-[#868e83] outline-none focus:ring-2 focus:ring-[#4a7c2c]/40 transition-shadow"
+                  />
+                </label>
+
+                <p className="font-archivo text-[13.5px] text-[#5c645a] -mt-[6px]">
+                  We email them the gift card and its code, with your name on it.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-[18px] w-full">
+                <label className="flex flex-col gap-[8px] w-full">
+                  <span className="font-archivo font-medium text-[14.5px] text-[#010817]">
+                    Your email
+                  </span>
+                  <input
+                    type="email"
+                    value={receiptEmail}
+                    onChange={(e) => {
+                      setReceiptEmail(e.target.value);
+                      if (buyFormError) setBuyFormError(null);
+                    }}
+                    placeholder="you@example.com"
+                    className="w-full rounded-[16px] bg-[#f1f2ee] px-[18px] py-[14px] font-archivo text-[16px] text-[#010817] placeholder:text-[#868e83] outline-none focus:ring-2 focus:ring-[#4a7c2c]/40 transition-shadow"
+                  />
+                </label>
+
+                <p className="font-archivo text-[13.5px] text-[#5c645a] -mt-[6px]">
+                  The gift card appears in your dashboard right after payment with its code and a
+                  shareable link so you can use it or give it yourself.
+                </p>
+              </div>
+            )}
+
+            <div className="bg-[#e6e8e3] h-px w-full" />
+
+            {/* Order Total Summary */}
+            <div className="flex flex-col gap-[10px] w-full">
+              <div className="flex items-center justify-between text-[15px] text-[#5c645a]">
+                <span className="font-archivo">{selectedDenom.occasion} gift card</span>
+                <span className="font-archivo font-medium">{selectedDenom.label}</span>
+              </div>
+              <div className="flex items-baseline justify-between w-full">
+                <span className="font-archivo font-semibold text-[18px] text-[#010817]">
+                  Total
                 </span>
-                <input
-                  type="text"
-                  value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
-                />
-              </label>
-              <label className="flex flex-1 flex-col gap-[6px]">
-                <span className="font-archivo font-medium text-[14px] text-[#344054]">CVV</span>
-                <input
-                  type="text"
-                  value={cvv}
-                  onChange={(e) => setCvv(e.target.value)}
-                  className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
-                />
-              </label>
+                <span className="font-archivo font-bold text-[26px] leading-none text-[#010817]">
+                  {selectedDenom.label}
+                </span>
+              </div>
             </div>
 
-            <label className="flex flex-col gap-[6px] w-full">
-              <span className="font-archivo font-medium text-[14px] text-[#344054]">
-                Receipt email
-              </span>
-              <input
-                type="email"
-                value={receiptEmail}
-                onChange={(e) => setReceiptEmail(e.target.value)}
-                className="bg-white border border-[#d0d5dd] px-[14px] py-[10px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] font-archivo text-[16.8px] text-[#101828] outline-none focus:border-[#35bb25]"
-              />
-            </label>
-
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Your payment details are encrypted and processed securely.
-            </p>
-          </div>
-
-          <div className="bg-white flex flex-col gap-[24px] items-start p-[32px] rounded-[12px] w-full lg:w-[432px] shrink-0">
-            <h2 className="font-archivo font-semibold text-[24.19px] leading-normal text-[#010817]">
-              Order summary
-            </h2>
-
-            <div className="bg-[#d7f1d3] flex flex-col gap-[10px] items-start p-[20px] rounded-[12px] text-[#010817] w-full">
-              <p className="font-archivo font-semibold text-[16.8px] leading-normal">CN gift card</p>
-              <p className="font-archivo font-normal text-[14px] leading-[115.625%]">
-                {selectedDenom.label} gift card · Quantity 1
+            {buyFormError && (
+              <p
+                role="alert"
+                className="font-archivo text-[14px] font-medium text-[#b43c2f] -my-[6px]"
+              >
+                {buyFormError}
               </p>
-            </div>
+            )}
 
-            <div className="flex items-start justify-between text-[14px] w-full">
-              <span className="font-archivo text-[#6c727f]">Gift card value</span>
-              <span className="font-archivo font-medium text-[#010817]">{selectedDenom.label}</span>
-            </div>
-
-            <div className="flex items-start justify-between text-[14px] w-full">
-              <span className="font-archivo text-[#6c727f]">Recipient</span>
-              <span className="font-archivo font-medium text-[#010817] text-right">
-                {purchasedFor === 'self'
-                  ? 'For myself (Dashboard)'
-                  : recipientEmail.trim() || 'Another user (Link & code)'}
-              </span>
-            </div>
-
-            <div className="bg-[#ebebeb] h-px w-full" />
-
-            <div className="flex items-start justify-between font-archivo font-semibold text-[16.8px] text-[#010817] w-full">
-              <span>Total to pay</span>
-              <span>{selectedDenom.label}</span>
-            </div>
-
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              One recipient only. The first successful redemption links the card to that person.
-            </p>
-
-            <div className="flex flex-col gap-[12px] w-full items-start">
-              <ActionButton
-                variant="primary"
-                onClick={() =>
+            {/* Paystack Pill CTA */}
+            <div className="flex flex-col items-center gap-[12px] w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  if (purchasedFor === 'other') {
+                    const email = recipientEmail.trim();
+                    if (!email) {
+                      setBuyFormError('Please enter their email, or switch to “I’ll give it myself”.');
+                      return;
+                    }
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                      setBuyFormError('Please enter a valid recipient email address.');
+                      return;
+                    }
+                  } else {
+                    const email = receiptEmail.trim();
+                    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                      setBuyFormError('The customer email field is required.');
+                      return;
+                    }
+                  }
+                  setBuyFormError(null);
                   onCompletePurchase({
-                    name: nameOnCard,
-                    last4: getLast4(),
-                    email: receiptEmail,
+                    name: 'Nneka Okafor',
+                    last4: '4242',
+                    email: receiptEmail.trim() || 'nneka.okafor@example.com',
                     purchasedFor,
+                    recipientName:
+                      purchasedFor === 'other' && recipientName.trim()
+                        ? recipientName.trim()
+                        : undefined,
                     recipientEmail:
                       purchasedFor === 'other' && recipientEmail.trim()
                         ? recipientEmail.trim()
@@ -506,27 +443,49 @@ export function PurchaseFlowScreens({
                       purchasedFor === 'other' && giftNote.trim()
                         ? giftNote.trim()
                         : undefined,
-                  })
-                }
+                  });
+                  onNavigate('04-purchase-success');
+                }}
+                className="w-full h-[54px] rounded-full bg-[#2F7D1A] hover:bg-[#256514] text-white font-archivo font-semibold text-[17px] transition-colors cursor-pointer"
               >
                 Pay {selectedDenom.label}
-              </ActionButton>
-              <ActionButton variant="secondary" onClick={() => onNavigate('02-buy')}>
-                Back to gift card
-              </ActionButton>
+              </button>
+
+              <p className="inline-flex items-center gap-[6px] font-archivo text-[13px] text-[#6c727f]">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>Secured by Paystack. We never see your card.</span>
+              </p>
+
               <button
                 type="button"
-                onClick={() => onNavigate('05-payment-failed')}
-                className="font-archivo text-[13px] text-[#6c727f] underline hover:text-[#010817] cursor-pointer"
+                onClick={() => onNavigate('01-available')}
+                className="font-archivo text-[13.5px] font-medium text-[#5c645a] hover:text-[#010817] hover:underline cursor-pointer mt-[2px]"
               >
-                Simulate declined payment
+                Choose another value
               </button>
             </div>
-
-            <p className="font-archivo font-normal text-[14px] leading-[115.625%] text-[#6c727f]">
-              Your card is created only after payment succeeds.
-            </p>
           </div>
+        </div>
+
+        <div className="bg-[#FFF4E0] border border-[#F5E0B8] flex flex-col gap-[6px] items-start p-[20px] rounded-[18px] text-[#0E1B12] w-full">
+          <p className="font-archivo font-semibold text-[15px] leading-normal">How it works</p>
+          <p className="font-archivo font-normal text-[14px] text-[#4F5A52]">
+            Choose a card &amp; amount → Complete payment via Paystack → Share the code or find it under Active.
+          </p>
+        </div>
         </div>
       </div>
     );
@@ -662,7 +621,7 @@ export function PurchaseFlowScreens({
             <div className="flex items-start justify-between text-[14px] w-full">
               <span className="font-archivo text-[#6c727f]">Payment method</span>
               <span className="font-archivo font-medium text-[#010817]">
-                Visa · {getLast4()}
+                Visa · 4242
               </span>
             </div>
             <div className="flex items-start justify-between text-[14px] w-full">
@@ -743,7 +702,7 @@ export function PurchaseFlowScreens({
         </div>
         <div className="flex items-start justify-between text-[14px] w-full">
           <span className="font-archivo text-[#6c727f]">Payment method</span>
-          <span className="font-archivo font-medium text-[#010817]">Visa · {getLast4()}</span>
+          <span className="font-archivo font-medium text-[#010817]">Visa · 4242</span>
         </div>
 
         <div className="bg-[#ebebeb] h-px w-full" />
@@ -751,12 +710,16 @@ export function PurchaseFlowScreens({
         <div className="flex flex-wrap gap-[16px] w-full">
           <ActionButton
             variant="primary"
-            onClick={() =>
+            onClick={() => {
               onCompletePurchase({
-                name: nameOnCard,
-                last4: getLast4(),
+                name: 'Nneka Okafor',
+                last4: '4242',
                 email: receiptEmail,
                 purchasedFor,
+                recipientName:
+                  purchasedFor === 'other' && recipientName.trim()
+                    ? recipientName.trim()
+                    : undefined,
                 recipientEmail:
                   purchasedFor === 'other' && recipientEmail.trim()
                     ? recipientEmail.trim()
@@ -765,14 +728,15 @@ export function PurchaseFlowScreens({
                   purchasedFor === 'other' && giftNote.trim()
                     ? giftNote.trim()
                     : undefined,
-              })
-            }
+              });
+              onNavigate('04-purchase-success');
+            }}
           >
             Try payment again
           </ActionButton>
           <ActionButton
             variant="secondary"
-            onClick={() => onNavigate('03-purchase-checkout')}
+            onClick={() => onNavigate('02-buy')}
           >
             Change payment method
           </ActionButton>

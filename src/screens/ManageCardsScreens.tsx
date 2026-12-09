@@ -16,6 +16,7 @@ interface ManageCardsProps {
     | '18-empty-active';
   activeCards: GiftCardItem[];
   usedCards: GiftCardItem[];
+  sharedCount?: number;
   selectedCard: GiftCardItem;
   onSelectCard: (card: GiftCardItem, targetScreen: ScreenId) => void;
   onNavigate: (screen: ScreenId) => void;
@@ -27,6 +28,7 @@ export function ManageCardsScreens({
   screen,
   activeCards,
   usedCards,
+  sharedCount = 0,
   selectedCard,
   onSelectCard,
   onNavigate,
@@ -59,6 +61,7 @@ export function ManageCardsScreens({
           availableCount={DENOMINATIONS.length}
           activeCount={activeCards.length}
           usedCount={usedCards.length}
+          sharedCount={sharedCount}
           onSelectTab={onNavigate}
         />
 
@@ -542,6 +545,7 @@ export function ManageCardsScreens({
           availableCount={DENOMINATIONS.length}
           activeCount={activeCards.length}
           usedCount={usedCards.length}
+          sharedCount={sharedCount}
           onSelectTab={onNavigate}
         />
 

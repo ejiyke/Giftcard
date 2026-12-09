@@ -2,7 +2,6 @@ export type ScreenId =
   | '00-dashboard'
   | '01-available'
   | '02-buy'
-  | '03-purchase-checkout'
   | '04-purchase-success'
   | '05-payment-failed'
   | '06-active'
@@ -27,7 +26,9 @@ export type ScreenId =
   | '25-double-december'
   | '26-deals-directory'
   | '27-advertise'
-  | '28-how-to-list';
+  | '28-how-to-list'
+  | '29-shared-history'
+  | '30-club-connect';
 
 export type CardTheme = 'green' | 'peach' | 'dark';
 
@@ -89,6 +90,21 @@ export interface CheckoutOrder {
   productSlug?: string;
 }
 
+export interface SharedGiftHistoryItem {
+  id: string;
+  date: string;
+  type: 'full-transfer' | 'partial-split' | 'purchased-gift';
+  cardCode: string;
+  sourceCardCode?: string;
+  amount: number;
+  recipientName?: string;
+  recipientEmail?: string;
+  message?: string;
+  shareableLink?: string;
+  reference: string;
+  status: 'Sent' | 'Redeemed' | 'Ready to claim';
+}
+
 export interface GiftCardItem {
   id: string;
   code: string;
@@ -102,6 +118,7 @@ export interface GiftCardItem {
   artStyle?: CardArtStyle;
   colorVariant?: CardColorVariant;
   purchasedFor?: PurchaseRecipientType;
+  recipientName?: string;
   recipientEmail?: string;
   giftNote?: string;
   shareableLink?: string;

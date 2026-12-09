@@ -11,6 +11,7 @@ interface GiftTransferScreensProps {
   screen: '19-gift-select' | '20-gift-transfer' | '21-gift-success' | '22-gift-failed';
   activeCards: GiftCardItem[];
   usedCards: GiftCardItem[];
+  sharedCount?: number;
   selectedCard: GiftCardItem;
   lastTransferSummary: {
     card: GiftCardItem;
@@ -35,6 +36,7 @@ export function GiftTransferScreens({
   screen,
   activeCards,
   usedCards,
+  sharedCount = 0,
   selectedCard,
   lastTransferSummary,
   onSelectCardToGift,
@@ -177,6 +179,7 @@ export function GiftTransferScreens({
           availableCount={DENOMINATIONS.length}
           activeCount={activeCards.length}
           usedCount={usedCards.length}
+          sharedCount={sharedCount}
           onSelectTab={onNavigate}
         />
 

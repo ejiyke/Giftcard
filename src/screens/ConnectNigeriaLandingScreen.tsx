@@ -280,12 +280,7 @@ export function ConnectNigeriaLandingScreen({
             </button>
             <button
               type="button"
-              onClick={() =>
-                onSelectProduct(
-                  CN_PRODUCTS.find((p) => p.slug === 'club-connect-starter-membership') ||
-                    CN_PRODUCTS[2]
-                )
-              }
+              onClick={() => onNavigate('30-club-connect')}
               className="hover:text-[#00882a] transition-colors cursor-pointer"
             >
               Club Connect

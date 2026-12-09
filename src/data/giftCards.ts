@@ -3,6 +3,7 @@ import type {
   Denomination,
   GiftCardItem,
   ScreenId,
+  SharedGiftHistoryItem,
 } from '../types/giftCard';
 
 export const COLOR_VARIANTS: {
@@ -94,6 +95,36 @@ export const INITIAL_USED_CARDS: GiftCardItem[] = [
   },
 ];
 
+export const INITIAL_SHARED_HISTORY: SharedGiftHistoryItem[] = [
+  {
+    id: 'SH-01',
+    date: '05 Dec 2026',
+    type: 'partial-split',
+    cardCode: 'CN-4M2P-9X1K',
+    sourceCardCode: 'CN-7K9M-4P2X',
+    amount: 5000,
+    recipientName: 'Tunde Bakare',
+    recipientEmail: 'tunde.bakare@example.com',
+    message: 'Enjoy this on Connect Nigeria Quote Request!',
+    shareableLink: 'https://giftcard-three-ivory.vercel.app/gift-cards/share?code=CN-4M2P-9X1K',
+    reference: 'TRF-051226-4102',
+    status: 'Sent',
+  },
+  {
+    id: 'SH-02',
+    date: '28 Nov 2026',
+    type: 'full-transfer',
+    cardCode: 'CN-9P6L-3V8J',
+    amount: 10000,
+    recipientName: 'Adaeze Nwosu',
+    recipientEmail: 'adaeze.nwosu@example.com',
+    message: 'Happy birthday Adaeze! 🎉',
+    shareableLink: 'https://giftcard-three-ivory.vercel.app/gift-cards/share?code=CN-9P6L-3V8J',
+    reference: 'TRF-281126-8821',
+    status: 'Redeemed',
+  },
+];
+
 export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '23-cn-landing', code: '00', label: 'Connect Nigeria Home (Landing)' },
   { id: '24-product-detail', code: '00b', label: 'Product Detail Page' },
@@ -101,10 +132,10 @@ export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '26-deals-directory', code: '00d', label: 'Deals Directory (/deals)' },
   { id: '27-advertise', code: '00e', label: 'Advertise Platform (/advertise)' },
   { id: '28-how-to-list', code: '00f', label: 'How-To List Guides (/guides)' },
-  { id: '00-dashboard', code: '00g', label: 'User Dashboard' },
+  { id: '30-club-connect', code: '00g', label: 'ClubConnect (/club-connect)' },
+  { id: '00-dashboard', code: '00h', label: 'User Dashboard' },
   { id: '01-available', code: '01', label: 'Available' },
   { id: '02-buy', code: '02', label: 'Buy a gift card' },
-  { id: '03-purchase-checkout', code: '03', label: 'Purchase checkout' },
   { id: '04-purchase-success', code: '04', label: 'Purchase successful' },
   { id: '05-payment-failed', code: '05', label: 'Payment unsuccessful' },
   { id: '06-active', code: '06', label: 'Active' },
@@ -124,13 +155,13 @@ export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '20-gift-transfer', code: '20', label: 'Gift — Transfer ownership' },
   { id: '21-gift-success', code: '21', label: 'Gift — Transfer successful' },
   { id: '22-gift-failed', code: '22', label: 'Gift — Transfer failed' },
+  { id: '29-shared-history', code: '23', label: 'Shared History' },
 ];
 
 export const SCREEN_PATHS: Record<ScreenId, string> = {
   '00-dashboard': '/dashboard',
   '01-available': '/gift-cards',
   '02-buy': '/gift-cards/buy',
-  '03-purchase-checkout': '/gift-cards/checkout',
   '04-purchase-success': '/gift-cards/purchase-success',
   '05-payment-failed': '/gift-cards/payment-failed',
   '06-active': '/gift-cards/active',
@@ -156,6 +187,8 @@ export const SCREEN_PATHS: Record<ScreenId, string> = {
   '26-deals-directory': '/deals',
   '27-advertise': '/advertise',
   '28-how-to-list': '/guides/how-to-list',
+  '29-shared-history': '/gift-cards/shared-history',
+  '30-club-connect': '/club-connect',
 };
 
 const PATH_TO_SCREEN: Record<string, ScreenId> = Object.fromEntries(
