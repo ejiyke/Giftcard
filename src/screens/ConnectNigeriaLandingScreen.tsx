@@ -200,17 +200,7 @@ export function ConnectNigeriaLandingScreen({
             />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-[22px] text-[15px] font-medium text-[#0f1729]">
-            <button
-              type="button"
-              onClick={() => onNavigate('25-double-december')}
-              className="flex items-center gap-[6px] font-semibold text-[#00882a] hover:underline cursor-pointer"
-            >
-              <span>Double December</span>
-              <span className="rounded-full bg-[#dc2626] px-[7px] py-[1px] text-[10px] font-bold uppercase text-white">
-                SALE
-              </span>
-            </button>
+          <nav className="hidden xl:flex items-center gap-[28px] text-[15px] font-medium text-[#0f1729]">
             <div className="relative">
               <button
                 type="button"
@@ -321,12 +311,9 @@ export function ConnectNigeriaLandingScreen({
                   CN_PRODUCTS.find((p) => p.slug === 'quote-request-service') || CN_PRODUCTS[4]
                 )
               }
-              className="flex items-center gap-[5px] hover:text-[#00882a] transition-colors cursor-pointer"
+              className="hover:text-[#00882a] transition-colors cursor-pointer"
             >
-              <span>Quote Request</span>
-              <span className="rounded-full bg-[#1b7a10] px-[6px] py-[1px] text-[10px] font-bold uppercase text-white">
-                NEW
-              </span>
+              Quote Request
             </button>
           </nav>
 

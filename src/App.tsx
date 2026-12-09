@@ -361,7 +361,13 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && !isCNLanding && !isDoubleDecember && <Header onNavigate={navigate} />}
+      {!isDashboard && !isCNLanding && !isDoubleDecember && (
+        <Header
+          onNavigate={navigate}
+          activeGiftCardCount={activeCards.length}
+          onSelectProduct={handleSelectProduct}
+        />
+      )}
 
       <main className="flex-1 w-full">
         {isDashboard && (
@@ -394,6 +400,7 @@ export function App() {
           <DoubleDecemberScreen
             onNavigate={navigate}
             onStartCheckout={handleStartProductCheckout}
+            onSelectGiftCardDenom={handleBuyGiftCardForProduct}
           />
         )}
 

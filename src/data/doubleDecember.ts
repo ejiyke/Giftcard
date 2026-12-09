@@ -1,6 +1,6 @@
 export interface DoubleDecemberPlan {
   id: string;
-  group: 'ClubConnect' | 'Adverts' | 'Featured Listing';
+  group: 'Quote Request' | 'ClubConnect' | 'Adverts' | 'Featured Listing';
   name: string;
   price: number;
   value2x: number;
@@ -11,6 +11,50 @@ export interface DoubleDecemberPlan {
 }
 
 export const DOUBLE_DECEMBER_PLANS: DoubleDecemberPlan[] = [
+  // Quote Request (3 plans)
+  {
+    id: 'qr-starter',
+    group: 'Quote Request',
+    name: 'Quote Request Starter Plan',
+    price: 3000,
+    value2x: 6000,
+    duration: '/pack',
+    features: [
+      'Receive verified lead requests in your category',
+      '2X Bonus: Double your quote credits automatically',
+      'Direct customer chat & counter-offer tools',
+      'CAC-verified business badge eligibility',
+    ],
+  },
+  {
+    id: 'qr-pro',
+    group: 'Quote Request',
+    name: 'Quote Request Pro Plan',
+    price: 10000,
+    value2x: 20000,
+    duration: '/pack',
+    popular: true,
+    features: [
+      'Priority access to high-intent project requests',
+      '2X Bonus: Double quote credits at half the cost',
+      'Instant SMS & WhatsApp lead notifications',
+      'Featured pro profile placement in your LGA',
+    ],
+  },
+  {
+    id: 'qr-business',
+    group: 'Quote Request',
+    name: 'Quote Request Business Plan',
+    price: 25000,
+    value2x: 50000,
+    duration: '/pack',
+    features: [
+      'Multi-category nationwide quote access',
+      '2X Bonus: Double credits valid across 36 states',
+      'Dedicated verified pro support & analytics',
+      'Team access for up to 3 sales reps',
+    ],
+  },
   // ClubConnect (3 plans)
   {
     id: 'cc-quarterly',
