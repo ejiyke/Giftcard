@@ -97,7 +97,11 @@ export const INITIAL_USED_CARDS: GiftCardItem[] = [
 export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '23-cn-landing', code: '00', label: 'Connect Nigeria Home (Landing)' },
   { id: '24-product-detail', code: '00b', label: 'Product Detail Page' },
-  { id: '00-dashboard', code: '00c', label: 'User Dashboard' },
+  { id: '25-double-december', code: '00c', label: 'Double December Sale (/double)' },
+  { id: '26-deals-directory', code: '00d', label: 'Deals Directory (/deals)' },
+  { id: '27-advertise', code: '00e', label: 'Advertise Platform (/advertise)' },
+  { id: '28-how-to-list', code: '00f', label: 'How-To List Guides (/guides)' },
+  { id: '00-dashboard', code: '00g', label: 'User Dashboard' },
   { id: '01-available', code: '01', label: 'Available' },
   { id: '02-buy', code: '02', label: 'Buy a gift card' },
   { id: '03-purchase-checkout', code: '03', label: 'Purchase checkout' },
@@ -148,6 +152,10 @@ export const SCREEN_PATHS: Record<ScreenId, string> = {
   '22-gift-failed': '/gift-cards/gift/failed',
   '23-cn-landing': '/',
   '24-product-detail': '/product',
+  '25-double-december': '/double',
+  '26-deals-directory': '/deals',
+  '27-advertise': '/advertise',
+  '28-how-to-list': '/guides/how-to-list',
 };
 
 const PATH_TO_SCREEN: Record<string, ScreenId> = Object.fromEntries(

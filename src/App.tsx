@@ -9,10 +9,15 @@ import {
   INITIAL_USED_CARDS,
 } from './data/giftCards';
 import { INITIAL_METRICS, type GiftCardMetrics } from './data/metrics';
+import type { HowToGuide } from './data/doubleDecember';
 import { getProductBySlug, type CNProduct } from './data/products';
+import { AdvertiseScreen } from './screens/AdvertiseScreen';
 import { ConnectNigeriaLandingScreen } from './screens/ConnectNigeriaLandingScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
+import { DealsDirectoryScreen } from './screens/DealsDirectoryScreen';
+import { DoubleDecemberScreen } from './screens/DoubleDecemberScreen';
 import { GiftTransferScreens } from './screens/GiftTransferScreens';
+import { HowToListGuideScreen } from './screens/HowToListGuideScreen';
 import { ManageCardsScreens } from './screens/ManageCardsScreens';
 import { ProductDetailScreen } from './screens/ProductDetailScreen';
 import { PurchaseFlowScreens } from './screens/PurchaseFlowScreens';
@@ -64,6 +69,7 @@ export function App() {
     return getProductBySlug();
   });
   const [checkoutOrder, setCheckoutOrder] = useState<CheckoutOrder | undefined>(undefined);
+  const [guideCategory, setGuideCategory] = useState<HowToGuide['id']>('deals');
   const [selectedDenom, setSelectedDenom] = useState<Denomination>(DENOMINATIONS[3]); // ₦25,000
   const [activeCards, setActiveCards] = useState<GiftCardItem[]>(INITIAL_ACTIVE_CARDS);
   const [usedCards, setUsedCards] = useState<GiftCardItem[]>(INITIAL_USED_CARDS);
@@ -153,6 +159,19 @@ export function App() {
     if (typeof window !== 'undefined') {
       const nextUrl = `/product?slug=${encodeURIComponent(product.slug)}`;
       window.history.pushState({ screen: '24-product-detail', slug: product.slug }, '', nextUrl);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+
+  const handleOpenGuide = (category: HowToGuide['id']) => {
+    setGuideCategory(category);
+    setCurrentScreen('28-how-to-list');
+    if (typeof window !== 'undefined') {
+      window.history.pushState(
+        { screen: '28-how-to-list', category },
+        '',
+        `/guides/how-to-list?category=${category}`
+      );
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   };
@@ -313,6 +332,10 @@ export function App() {
   const isDashboard = currentScreen === '00-dashboard';
   const isCNLanding = currentScreen === '23-cn-landing';
   const isProductDetail = currentScreen === '24-product-detail';
+  const isDoubleDecember = currentScreen === '25-double-december';
+  const isDealsDirectory = currentScreen === '26-deals-directory';
+  const isAdvertise = currentScreen === '27-advertise';
+  const isHowToList = currentScreen === '28-how-to-list';
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
@@ -338,7 +361,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && !isCNLanding && <Header onNavigate={navigate} />}
+      {!isDashboard && !isCNLanding && !isDoubleDecember && <Header onNavigate={navigate} />}
 
       <main className="flex-1 w-full">
         {isDashboard && (
@@ -353,6 +376,7 @@ export function App() {
             activeGiftCardCount={activeCards.length}
             onNavigate={navigate}
             onSelectProduct={handleSelectProduct}
+            onOpenGuide={handleOpenGuide}
           />
         )}
 
@@ -362,6 +386,34 @@ export function App() {
             onSelectProduct={handleSelectProduct}
             onStartProductCheckout={handleStartProductCheckout}
             onBuyGiftCardForProduct={handleBuyGiftCardForProduct}
+            onNavigate={navigate}
+          />
+        )}
+
+        {isDoubleDecember && (
+          <DoubleDecemberScreen
+            onNavigate={navigate}
+            onStartCheckout={handleStartProductCheckout}
+          />
+        )}
+
+        {isDealsDirectory && (
+          <DealsDirectoryScreen
+            onSelectProduct={handleSelectProduct}
+            onNavigate={navigate}
+          />
+        )}
+
+        {isAdvertise && (
+          <AdvertiseScreen
+            onStartCheckout={handleStartProductCheckout}
+            onNavigate={navigate}
+          />
+        )}
+
+        {isHowToList && (
+          <HowToListGuideScreen
+            initialCategory={guideCategory}
             onNavigate={navigate}
           />
         )}
@@ -413,6 +465,10 @@ export function App() {
         {!isDashboard &&
           !isCNLanding &&
           !isProductDetail &&
+          !isDoubleDecember &&
+          !isDealsDirectory &&
+          !isAdvertise &&
+          !isHowToList &&
           !isPurchaseScreen &&
           !isManageScreen &&
           !isGiftTransferScreen && (

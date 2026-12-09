@@ -23,7 +23,11 @@ export type ScreenId =
   | '21-gift-success'
   | '22-gift-failed'
   | '23-cn-landing'
-  | '24-product-detail';
+  | '24-product-detail'
+  | '25-double-december'
+  | '26-deals-directory'
+  | '27-advertise'
+  | '28-how-to-list';
 
 export type CardTheme = 'green' | 'peach' | 'dark';
 

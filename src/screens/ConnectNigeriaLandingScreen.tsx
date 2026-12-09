@@ -39,6 +39,7 @@ import eventMegaHoreca from '../assets/products/event-mega-horeca.png';
 import eventMmc from '../assets/products/event-mmc.jpg';
 import eventStemCamp from '../assets/products/event-stem-camp.jpg';
 import { formatNaira } from '../data/giftCards';
+import { HOW_TO_GUIDES, type HowToGuide } from '../data/doubleDecember';
 import { CN_PRODUCTS, type CNProduct } from '../data/products';
 import type { ScreenId } from '../types/giftCard';
 
@@ -46,6 +47,7 @@ interface ConnectNigeriaLandingScreenProps {
   activeGiftCardCount: number;
   onNavigate: (screen: ScreenId) => void;
   onSelectProduct: (product: CNProduct) => void;
+  onOpenGuide?: (category: HowToGuide['id']) => void;
 }
 
 const FEATURED_EVENTS = [
@@ -153,10 +155,15 @@ export function ConnectNigeriaLandingScreen({
   activeGiftCardCount,
   onNavigate,
   onSelectProduct,
+  onOpenGuide,
 }: ConnectNigeriaLandingScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [discoverOpen, setDiscoverOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [showPwaBar, setShowPwaBar] = useState(true);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [feedbackText, setFeedbackText] = useState('');
 
   const filteredDeals = CN_PRODUCTS.filter((p) => {
     const q = searchQuery.trim().toLowerCase();
@@ -193,7 +200,17 @@ export function ConnectNigeriaLandingScreen({
             />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-[28px] text-[15px] font-medium text-[#0f1729]">
+          <nav className="hidden xl:flex items-center gap-[22px] text-[15px] font-medium text-[#0f1729]">
+            <button
+              type="button"
+              onClick={() => onNavigate('25-double-december')}
+              className="flex items-center gap-[6px] font-semibold text-[#00882a] hover:underline cursor-pointer"
+            >
+              <span>Double December</span>
+              <span className="rounded-full bg-[#dc2626] px-[7px] py-[1px] text-[10px] font-bold uppercase text-white">
+                SALE
+              </span>
+            </button>
             <div className="relative">
               <button
                 type="button"
@@ -259,7 +276,7 @@ export function ConnectNigeriaLandingScreen({
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('cn-grow-cta')}
+              onClick={() => onNavigate('27-advertise')}
               className="hover:text-[#00882a] transition-colors cursor-pointer"
             >
               Advertise
@@ -304,9 +321,12 @@ export function ConnectNigeriaLandingScreen({
                   CN_PRODUCTS.find((p) => p.slug === 'quote-request-service') || CN_PRODUCTS[4]
                 )
               }
-              className="hover:text-[#00882a] transition-colors cursor-pointer"
+              className="flex items-center gap-[5px] hover:text-[#00882a] transition-colors cursor-pointer"
             >
-              Quote Request
+              <span>Quote Request</span>
+              <span className="rounded-full bg-[#1b7a10] px-[6px] py-[1px] text-[10px] font-bold uppercase text-white">
+                NEW
+              </span>
             </button>
           </nav>
 
@@ -385,6 +405,16 @@ export function ConnectNigeriaLandingScreen({
 
         <div className="relative mx-auto max-w-[1088px] px-[24px] flex flex-col items-center gap-[32px]">
           <div className="flex flex-col items-center text-center max-w-[768px]">
+            <button
+              type="button"
+              onClick={() => onNavigate('25-double-december')}
+              className="mb-[18px] inline-flex items-center gap-[8px] rounded-full border border-[#cde8c8] bg-white px-[16px] py-[6px] text-[13px] font-medium text-[#191c1c] shadow-xs hover:border-[#1b7a10] transition-colors cursor-pointer"
+            >
+              <span>Season’s greetings from ConnectNigeria</span>
+              <span className="rounded-full bg-[#eef8ec] px-[8px] py-[1px] font-bold text-[#00882a]">
+                16 days to Christmas
+              </span>
+            </button>
             <h1 className="font-extrabold text-[44px] sm:text-[60px] lg:text-[72px] leading-[0.95] tracking-[-0.04em] text-[#191c1c]">
               What do you{' '}
               <span className="italic text-[#00882a]">need</span>
@@ -499,7 +529,7 @@ export function ConnectNigeriaLandingScreen({
       <section className="mx-auto w-full max-w-[1400px] px-[20px] pt-[48px]">
         <button
           type="button"
-          onClick={() => onNavigate('01-available')}
+          onClick={() => onNavigate('25-double-december')}
           className="mx-auto block w-full max-w-[1296px] overflow-hidden rounded-[20px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] hover:opacity-95 transition-opacity cursor-pointer"
           aria-label="Double December. Buy any Connect Nigeria product or service from December 1 to 31 and get double. Use it or gift it."
         >
@@ -794,10 +824,10 @@ export function ConnectNigeriaLandingScreen({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('01-available')}
+              onClick={() => onNavigate('26-deals-directory')}
               className="inline-flex items-center gap-[8px] px-[16px] py-[8px] rounded-[6px] font-medium text-[14px] text-black hover:bg-white transition-colors cursor-pointer w-fit"
             >
-              <span>View Gift Cards</span>
+              <span>View all deals</span>
               <img src={arrowRight} alt="" width={16} height={16} />
             </button>
           </div>
@@ -853,6 +883,59 @@ export function ConnectNigeriaLandingScreen({
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* HOW-TO GUIDES Section (from cn-staging.vercel.app) */}
+      <section className="mx-auto w-full max-w-[1400px] px-[20px] py-[64px]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-[16px]">
+          <div>
+            <p className="font-semibold text-[13px] tracking-[2.4px] uppercase text-[#00882a]">
+              HOW-TO GUIDES
+            </p>
+            <h2 className="mt-[6px] font-extrabold text-[32px] sm:text-[36px] leading-[40px] text-[#191c1c]">
+              Learn to list, step by step
+            </h2>
+            <p className="mt-[8px] text-[16px] text-[#64748b]">
+              Use simple guides to learn how to use Connect Nigeria and publish with confidence.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => (onOpenGuide ? onOpenGuide('deals') : onNavigate('28-how-to-list'))}
+            className="bg-[#1b7a10] hover:bg-[#166b0d] text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[14px] transition-colors cursor-pointer w-fit"
+          >
+            Start Guide
+          </button>
+        </div>
+
+        <div className="mt-[32px] grid grid-cols-1 md:grid-cols-3 gap-[20px]">
+          {HOW_TO_GUIDES.map((g) => (
+            <div
+              key={g.id}
+              className="bg-white border border-[#e5e7eb] rounded-[16px] p-[24px] flex flex-col gap-[12px] shadow-xs hover:border-[#1b7a10] transition-colors"
+            >
+              <div className="flex items-center justify-between text-[12px] font-bold">
+                <span className="rounded-full bg-[#eef8ec] px-[10px] py-[2px] text-[#1b7a10]">
+                  {g.categoryLabel}
+                </span>
+                <span className="text-[#64748b]">{g.stepsCount} steps</span>
+              </div>
+              <h3 className="font-bold text-[19px] leading-snug text-[#010817]">{g.title}</h3>
+              <p className="text-[14px] text-[#475467] leading-relaxed">{g.summary}</p>
+              <p className="text-[12px] text-[#64748b]">
+                <span className="font-semibold text-[#010817]">{g.stagesCount} form stages:</span>{' '}
+                {g.stages.join(', ')}
+              </p>
+              <button
+                type="button"
+                onClick={() => (onOpenGuide ? onOpenGuide(g.id) : onNavigate('28-how-to-list'))}
+                className="mt-auto pt-[6px] text-left font-bold text-[14px] text-[#00882a] hover:underline cursor-pointer"
+              >
+                Read guide →
+              </button>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -1044,6 +1127,100 @@ export function ConnectNigeriaLandingScreen({
           </div>
         </div>
       </footer>
+
+      {/* Floating Feedback Button (from cn-staging.vercel.app) */}
+      <button
+        type="button"
+        onClick={() => {
+          setFeedbackOpen(true);
+          setFeedbackSent(false);
+        }}
+        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 rounded-r-[10px] bg-[#0f172a] text-white px-[10px] py-[14px] text-[12px] font-bold tracking-wider uppercase shadow-lg hover:bg-[#1b7a10] transition-colors cursor-pointer [writing-mode:vertical-rl]"
+      >
+        Feedback
+      </button>
+
+      {feedbackOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[20px]">
+          <div className="bg-white rounded-[16px] max-w-[420px] w-full p-[24px] shadow-2xl flex flex-col gap-[14px]">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[18px] font-bold text-[#010817]">Share Feedback</h3>
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(false)}
+                className="text-[14px] text-[#64748b] hover:text-[#010817] cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            {feedbackSent ? (
+              <p className="text-[14px] text-[#1b7a10] font-semibold py-[12px]">
+                ✓ Thank you! Your feedback has been received.
+              </p>
+            ) : (
+              <>
+                <textarea
+                  rows={3}
+                  value={feedbackText}
+                  onChange={(e) => setFeedbackText(e.target.value)}
+                  placeholder="Tell us how we can improve Connect Nigeria..."
+                  className="border border-[#d0d5dd] rounded-[10px] p-[12px] text-[14px] outline-none focus:border-[#1b7a10]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedbackSent(true);
+                    setFeedbackText('');
+                  }}
+                  className="bg-[#1b7a10] hover:bg-[#166b0d] text-white rounded-[10px] py-[10px] font-semibold text-[14px] cursor-pointer"
+                >
+                  Submit Feedback
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Dismissible PWA Install Bar (from cn-staging.vercel.app) */}
+      {showPwaBar && (
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#e5e7eb] shadow-lg">
+          <div className="mx-auto max-w-[1200px] px-[20px] py-[12px] flex items-center justify-between gap-[16px]">
+            <div className="flex items-center gap-[12px] min-w-0">
+              <img
+                src={cnLogoHeader}
+                alt="ConnectNigeria"
+                className="h-[28px] w-auto object-contain shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-[#010817] truncate">
+                  Install ConnectNigeria
+                </p>
+                <p className="text-[12px] text-[#64748b] truncate">
+                  Get the full app experience + push notifications
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-[10px] shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowPwaBar(false)}
+                className="bg-[#1b7a10] hover:bg-[#166b0d] text-white px-[14px] py-[7px] rounded-[8px] text-[13px] font-semibold cursor-pointer"
+              >
+                Install App
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPwaBar(false)}
+                className="text-[14px] text-[#64748b] hover:text-[#010817] px-[6px] cursor-pointer"
+                aria-label="Dismiss install banner"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
