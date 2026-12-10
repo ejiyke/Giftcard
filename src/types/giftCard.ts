@@ -28,7 +28,8 @@ export type ScreenId =
   | '27-advertise'
   | '28-how-to-list'
   | '29-shared-history'
-  | '30-club-connect';
+  | '30-club-connect'
+  | '31-connect-crm';
 
 export type CardTheme = 'green' | 'peach' | 'dark';
 

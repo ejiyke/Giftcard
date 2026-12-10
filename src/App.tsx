@@ -14,6 +14,7 @@ import type { HowToGuide } from './data/doubleDecember';
 import { getProductBySlug, type CNProduct } from './data/products';
 import { AdvertiseScreen } from './screens/AdvertiseScreen';
 import { ClubConnectScreen } from './screens/ClubConnectScreen';
+import { ConnectCRMScreen } from './screens/ConnectCRMScreen';
 import { ConnectNigeriaLandingScreen } from './screens/ConnectNigeriaLandingScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { DealsDirectoryScreen } from './screens/DealsDirectoryScreen';
@@ -387,6 +388,7 @@ export function App() {
   const isHowToList = currentScreen === '28-how-to-list';
   const isSharedHistory = currentScreen === '29-shared-history';
   const isClubConnect = currentScreen === '30-club-connect';
+  const isConnectCRM = currentScreen === '31-connect-crm';
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
@@ -411,7 +413,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f4f4] flex flex-col">
-      {!isDashboard && !isCNLanding && !isDoubleDecember && !isClubConnect && (
+      {!isDashboard && !isCNLanding && !isDoubleDecember && !isClubConnect && !isConnectCRM && (
         <Header
           onNavigate={navigate}
           activeGiftCardCount={activeCards.length}
@@ -496,6 +498,16 @@ export function App() {
           />
         )}
 
+        {isConnectCRM && (
+          <ConnectCRMScreen
+            activeCards={activeCards}
+            usedCards={usedCards}
+            onConfirmServicePayment={handleConfirmServicePayment}
+            onRecordFailedRedemption={handleRecordFailedRedemption}
+            onNavigate={navigate}
+          />
+        )}
+
         {isPurchaseScreen && (
           <PurchaseFlowScreens
             screen={currentScreen}
@@ -552,6 +564,7 @@ export function App() {
           !isHowToList &&
           !isSharedHistory &&
           !isClubConnect &&
+          !isConnectCRM &&
           !isPurchaseScreen &&
           !isManageScreen &&
           !isGiftTransferScreen && (

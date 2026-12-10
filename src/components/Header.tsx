@@ -85,6 +85,16 @@ export function Header({
                   type="button"
                   onClick={() => {
                     setDiscoverOpen(false);
+                    onNavigate('31-connect-crm');
+                  }}
+                  className="rounded-[8px] px-[12px] py-[8px] text-left text-[14px] font-medium text-[#0f1729] hover:bg-[#f4f7f1] cursor-pointer"
+                >
+                  ConnectCRM
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDiscoverOpen(false);
                     onNavigate('26-deals-directory');
                   }}
                   className="rounded-[8px] px-[12px] py-[8px] text-left text-[14px] text-[#0f1729] hover:bg-[#f4f7f1] cursor-pointer"
