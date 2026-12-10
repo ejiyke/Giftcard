@@ -129,6 +129,69 @@ const TESTIMONIALS = [
   },
 ];
 
+const CLUB_FAQS = [
+  {
+    q: 'What is Club Connect?',
+    a: 'Club Connect is a business networking platform where professionals and entrepreneurs connect, share opportunities, and grow their businesses.',
+  },
+  {
+    q: 'Who can join Club Connect?',
+    a: 'Business owners, entrepreneurs, professionals, and organizations registered on Connect Nigeria can join.',
+  },
+  {
+    q: 'How do I join Club Connect?',
+    a: 'Select a membership plan, complete payment, and register your account.',
+  },
+  {
+    q: 'Can I add multiple businesses?',
+    a: 'Yes, you can add and manage multiple businesses under one account.',
+  },
+  {
+    q: 'What can I do on Club Connect?',
+    a: 'You can share offers, connect with members, participate in discussions, attend events, and send messages.',
+  },
+  {
+    q: 'How do I promote my business?',
+    a: 'Create an offer showcasing your products or services for other members to discover.',
+  },
+  {
+    q: 'Can I contact other members?',
+    a: 'Yes, you can send connection requests and direct messages to other members.',
+  },
+  {
+    q: 'How do I find members in my industry?',
+    a: 'Use the Network section to search and filter members by industry and location.',
+  },
+  {
+    q: 'What is the Forum?',
+    a: 'The Forum allows members to ask questions, share ideas, and participate in discussions.',
+  },
+  {
+    q: 'Can I comment on forum posts?',
+    a: 'Yes, you can like, comment on, and share discussions.',
+  },
+  {
+    q: 'Can I attend events through Club Connect?',
+    a: 'Yes, you can discover upcoming events, view details, and register.',
+  },
+  {
+    q: 'Are Club Connect events free?',
+    a: 'Some events may be free, while others require payment to register.',
+  },
+  {
+    q: 'Will I receive notifications?',
+    a: "Yes, you'll receive updates about offers, connections, forum replies, and events.",
+  },
+  {
+    q: 'Can I edit my profile?',
+    a: 'Yes, you can update your profile photo, bio, personal information, and business details.',
+  },
+  {
+    q: 'Are all features available on every membership plan?',
+    a: 'No, access to certain benefits depends on your membership plan.',
+  },
+];
+
 export function ClubConnectScreen({
   activeCards,
   usedCards,
@@ -142,6 +205,8 @@ export function ClubConnectScreen({
   const [recipientEmail, setRecipientEmail] = useState('');
   const [selectedBreakdownPlan, setSelectedBreakdownPlan] = useState<ClubPlan | null>(null);
   const [transferPlan, setTransferPlan] = useState<ClubPlan | null>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -200,6 +265,13 @@ export function ClubConnectScreen({
               className="hover:text-[#5fa619] transition-colors cursor-pointer"
             >
               Pricing
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('cc-faq')}
+              className="hover:text-[#5fa619] transition-colors cursor-pointer"
+            >
+              FAQs
             </button>
             <button
               type="button"
@@ -597,6 +669,87 @@ export function ClubConnectScreen({
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Club Connect — Frequently Asked Questions */}
+      <section id="cc-faq" className="bg-[#f8fafc] py-[72px] border-t border-[#e5e7eb]/70">
+        <div className="mx-auto max-w-[1000px] px-[20px]">
+          <div className="text-center max-w-[680px] mx-auto">
+            <p className="font-semibold text-[13px] tracking-[2px] uppercase text-[#5fa619]">
+              Club Connect FAQs
+            </p>
+            <h2 className="mt-[8px] font-bold text-[34px] sm:text-[38px] leading-tight text-[#101828]">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-[12px] text-[16px] text-[#6b7280]">
+              Everything you need to know about joining Club Connect, networking, offers, and
+              membership benefits.
+            </p>
+          </div>
+
+          <div className="mt-[40px] flex flex-col gap-[12px]">
+            {(showAllFaqs ? CLUB_FAQS : CLUB_FAQS.slice(0, 6)).map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={item.q}
+                  className={`bg-white rounded-[14px] border transition-colors ${
+                    isOpen ? 'border-[#7ed321] shadow-xs' : 'border-[#e5e7eb]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="w-full px-[22px] py-[18px] flex items-center justify-between gap-[16px] text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-[14px] min-w-0">
+                      <span
+                        className={`size-[28px] rounded-full text-[12px] font-bold flex items-center justify-center shrink-0 ${
+                          isOpen
+                            ? 'bg-[#7ed321] text-[#0f172a]'
+                            : 'bg-[#f4f7f1] text-[#5fa619]'
+                        }`}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-semibold text-[16px] sm:text-[17px] text-[#0f172a]">
+                        {item.q}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[22px] leading-none font-medium shrink-0 transition-transform ${
+                        isOpen ? 'text-[#5fa619]' : 'text-[#6b7280]'
+                      }`}
+                    >
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-[22px] pb-[20px] pl-[64px]">
+                      <p className="text-[15px] leading-[24px] text-[#4b5563]">{item.a}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-[28px] flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllFaqs((v) => !v)}
+              className="inline-flex items-center gap-[8px] h-[46px] px-[28px] rounded-full bg-white border border-[#d0d5dd] hover:border-[#5fa619] hover:bg-[#f4f7f1] text-[#0f172a] font-semibold text-[15px] transition-colors cursor-pointer"
+            >
+              <span>
+                {showAllFaqs
+                  ? 'Show fewer questions'
+                  : `Read more (${CLUB_FAQS.length - 6} more questions)`}
+              </span>
+              <span aria-hidden="true">{showAllFaqs ? '↑' : '↓'}</span>
+            </button>
           </div>
         </div>
       </section>
