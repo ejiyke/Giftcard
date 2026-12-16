@@ -7,6 +7,7 @@ import type {
   ScreenId,
 } from '../types/giftCard';
 import { ActionButton } from '../components/Buttons';
+import { ConnectNigeriaGiftCardsLanding } from '../components/ConnectNigeriaGiftCardsLanding';
 import { GiftCardHeroBanner } from '../components/GiftCardHeroBanner';
 import { GiftCardTabs } from '../components/GiftCardTabs';
 import { GiftCardVisual } from '../components/GiftCardVisual';
@@ -15,6 +16,7 @@ import successCheck from '../assets/success-check.svg';
 interface PurchaseFlowProps {
   screen:
     | '01-available'
+    | '32-gift-card-dashboard'
     | '02-buy'
     | '04-purchase-success'
     | '05-payment-failed';
@@ -61,6 +63,23 @@ export function PurchaseFlowScreens({
   const [buyFormError, setBuyFormError] = useState<string | null>(null);
 
   if (screen === '01-available') {
+    return (
+      <ConnectNigeriaGiftCardsLanding
+        onSelectCardDesign={(design) => {
+          onSelectDenom({
+            ...selectedDenom,
+            occasion: design.title,
+            imageUrl: design.image,
+            lightText: design.logoTone === 'white',
+            colorVariant: 'original',
+          });
+          onNavigate('02-buy');
+        }}
+      />
+    );
+  }
+
+  if (screen === '32-gift-card-dashboard') {
     const row1 = DENOMINATIONS.slice(0, 3);
     const row2 = DENOMINATIONS.slice(3, 6);
 
@@ -151,6 +170,8 @@ export function PurchaseFlowScreens({
                 theme={selectedDenom.theme}
                 artStyle={selectedDenom.artStyle}
                 colorVariant={selectedDenom.colorVariant}
+                imageUrl={selectedDenom.imageUrl}
+                lightTextOverride={selectedDenom.lightText}
                 label={selectedDenom.occasion}
               />
 
@@ -203,6 +224,8 @@ export function PurchaseFlowScreens({
                             artStyle: d.artStyle,
                             occasion: d.occasion,
                             theme: d.theme,
+                            imageUrl: undefined,
+                            lightText: undefined,
                           })
                         }
                         className={`px-[14px] py-[7px] rounded-full font-archivo text-[13px] transition-colors cursor-pointer ${

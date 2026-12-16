@@ -12,6 +12,8 @@ interface GiftCardVisualProps {
   theme: CardTheme;
   artStyle?: CardArtStyle;
   colorVariant?: CardColorVariant;
+  imageUrl?: string;
+  lightTextOverride?: boolean;
   subtitle?: string;
   code?: string;
   label?: string;
@@ -80,6 +82,8 @@ export function GiftCardVisual({
   theme,
   artStyle,
   colorVariant = 'original',
+  imageUrl,
+  lightTextOverride,
   subtitle = 'A little thought. A world of possibilities.',
   code,
   label,
@@ -89,7 +93,13 @@ export function GiftCardVisual({
   const art = ART_CONFIG[resolvedArt];
   const variant = colorVariant !== 'original' ? VARIANT_CONFIG[colorVariant] : null;
   const bgClass = variant ? variant.bg : art.bg;
-  const isLightText = variant ? variant.lightText : art.lightText;
+  const isLightText =
+    variant
+      ? variant.lightText
+      : typeof lightTextOverride === 'boolean'
+        ? lightTextOverride
+        : art.lightText;
+  const resolvedImage = imageUrl || art.image;
 
   return (
     <div
@@ -99,9 +109,9 @@ export function GiftCardVisual({
     >
       {/* Downloaded Figma illustration */}
       <img
-        src={art.image}
+        src={resolvedImage}
         alt=""
-        className={`pointer-events-none absolute inset-0 size-full object-cover object-right ${
+        className={`pointer-events-none absolute inset-0 size-full object-cover object-center ${
           variant ? 'opacity-85' : ''
         }`}
       />

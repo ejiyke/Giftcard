@@ -23,7 +23,7 @@ export function GiftCardTabs({
     count: number;
     target: ScreenId;
   }[] = [
-    { key: 'available', label: 'Available', count: availableCount, target: '01-available' },
+    { key: 'available', label: 'Available', count: availableCount, target: '32-gift-card-dashboard' },
     {
       key: 'active',
       label: 'Active',

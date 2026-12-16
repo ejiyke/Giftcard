@@ -135,7 +135,8 @@ export const SCREEN_LIST: { id: ScreenId; code: string; label: string }[] = [
   { id: '30-club-connect', code: '00g', label: 'ClubConnect (/club-connect)' },
   { id: '31-connect-crm', code: '00h', label: 'ConnectCRM (/connect-crm)' },
   { id: '00-dashboard', code: '00i', label: 'User Dashboard' },
-  { id: '01-available', code: '01', label: 'Available' },
+  { id: '01-available', code: '01', label: 'Gift Cards Landing (/gift-cards)' },
+  { id: '32-gift-card-dashboard', code: '01b', label: 'Gift Card Dashboard (/gift-cards/dashboard)' },
   { id: '02-buy', code: '02', label: 'Buy a gift card' },
   { id: '04-purchase-success', code: '04', label: 'Purchase successful' },
   { id: '05-payment-failed', code: '05', label: 'Payment unsuccessful' },
@@ -191,6 +192,7 @@ export const SCREEN_PATHS: Record<ScreenId, string> = {
   '29-shared-history': '/gift-cards/shared-history',
   '30-club-connect': '/club-connect',
   '31-connect-crm': '/connect-crm',
+  '32-gift-card-dashboard': '/gift-cards/dashboard',
 };
 
 const PATH_TO_SCREEN: Record<string, ScreenId> = Object.fromEntries(

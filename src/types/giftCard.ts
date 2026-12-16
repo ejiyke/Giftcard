@@ -29,7 +29,8 @@ export type ScreenId =
   | '28-how-to-list'
   | '29-shared-history'
   | '30-club-connect'
-  | '31-connect-crm';
+  | '31-connect-crm'
+  | '32-gift-card-dashboard';
 
 export type CardTheme = 'green' | 'peach' | 'dark';
 
@@ -56,6 +57,8 @@ export interface Denomination {
   artStyle: CardArtStyle;
   occasion: string;
   colorVariant?: CardColorVariant;
+  imageUrl?: string;
+  lightText?: boolean;
 }
 
 export interface PaymentHistoryItem {

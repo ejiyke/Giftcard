@@ -215,11 +215,11 @@ export function Header({
                   type="button"
                   onClick={() => {
                     setUserMenuOpen(false);
-                    onNavigate('01-available');
+                    onNavigate('32-gift-card-dashboard');
                   }}
                   className="flex items-center justify-between rounded-[8px] px-[12px] py-[9px] text-left text-[14px] font-semibold text-[#00882a] hover:bg-[#f2fce2] cursor-pointer"
                 >
-                  <span>Gift Cards</span>
+                  <span>Gift Card Dashboard</span>
                   {activeGiftCardCount > 0 && (
                     <span className="rounded-full bg-[#d7f1d3] px-[8px] py-[1px] text-[11px] font-bold text-[#1b7a10]">
                       {activeGiftCardCount} active

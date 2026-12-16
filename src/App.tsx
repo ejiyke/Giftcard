@@ -392,6 +392,7 @@ export function App() {
 
   const isPurchaseScreen =
     currentScreen === '01-available' ||
+    currentScreen === '32-gift-card-dashboard' ||
     currentScreen === '02-buy' ||
     currentScreen === '04-purchase-success' ||
     currentScreen === '05-payment-failed';
