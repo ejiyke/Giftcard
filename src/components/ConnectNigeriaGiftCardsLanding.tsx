@@ -43,22 +43,26 @@ const QUICK_STEPS = [
   {
     num: '1',
     title: 'Pick a card',
-    description: 'Choose one of 20 celebratory designs, pick an amount, and add a personal note.',
+    description:
+      'Choose one of 21 celebratory designs, pick an amount, and add a personal note.',
   },
   {
     num: '2',
     title: 'Pay',
-    description: 'Pay securely by bank card or transfer. Your receipt lands straight in your email.',
+    description:
+      'Pay securely by bank card or transfer. Your receipt lands straight in your email.',
   },
   {
     num: '3',
     title: 'Send it',
-    description: 'Share the claim link on WhatsApp, copy the code, or let us email it directly for you.',
+    description:
+      'Share the claim link on WhatsApp, copy the code, or let us email it directly for you.',
   },
   {
     num: '4',
     title: 'They use it',
-    description: 'They enter the code at checkout on Connect Nigeria to pay for plans, listings, or deals.',
+    description:
+      'They enter the code at checkout on Connect Nigeria to pay for plans, listings, or deals.',
   },
 ];
 
@@ -81,7 +85,7 @@ const GIFT_CARD_FAQS = [
   },
   {
     q: 'Can a card be split or transferred?',
-    a: 'Yes. From your Active Gift Cards page, you can transfer full ownership of a card or split off a custom partial amount into a new code for someone else with ₦0 transfer fee.',
+    a: 'Yes. From your Gift Card Dashboard, you can transfer full ownership of a card or split off a custom partial amount into a new code for someone else with ₦0 transfer fee.',
   },
   {
     q: 'Do I need an account to buy or use one?',
@@ -95,7 +99,7 @@ function BrandCardWatermark({ tone }: { tone: 'white' | 'ink' }) {
       className={`flex flex-col leading-[0.92] font-archivo font-bold tracking-[-0.03em] select-none ${
         tone === 'white'
           ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]'
-          : 'text-[#0E1B12]'
+          : 'text-[#0F172A]'
       }`}
     >
       <span className="text-[13px] sm:text-[14px] lowercase">connect</span>
@@ -123,37 +127,25 @@ export function ConnectNigeriaGiftCardsLanding({
   };
 
   return (
-    <div className="w-full bg-white text-[#0E1B12] font-archivo">
-      {/* 1. HERO BAND (Deep forest emerald #0D3A2B matching newquotev02 visual direction) */}
-      <section className="relative overflow-hidden bg-[#0D3A2B] text-white">
-        {/* Subtle festive fairy-light top border */}
+    <div className="w-full bg-white text-[#0F172A] font-archivo">
+      {/* 1. HERO BAND (Connect Nigeria Official Deep Brand Green #005317 + #95D700 lime accent) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#005317] via-[#00611C] to-[#005317] text-white">
+        {/* Soft signature Connect Nigeria lime ambient glow behind the fanned cards */}
         <div
           aria-hidden="true"
-          className="h-[10px] w-full opacity-80"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 12px 5px, #E04F3E 3px, transparent 3.5px), radial-gradient(circle at 44px 5px, #F6C945 3px, transparent 3.5px), radial-gradient(circle at 76px 5px, #FFFFFF 3px, transparent 3.5px), radial-gradient(circle at 108px 5px, #93C914 3px, transparent 3.5px)',
-            backgroundSize: '128px 10px',
-            backgroundRepeat: 'repeat-x',
-          }}
+          className="pointer-events-none absolute -right-12 top-4 h-[420px] w-[420px] rounded-full bg-[#95D700]/20 blur-[120px]"
         />
 
-        {/* Soft lime radial ambient glow behind the fanned cards */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 top-6 h-[420px] w-[420px] rounded-full bg-[#35BB25]/22 blur-[110px]"
-        />
-
-        <div className="mx-auto max-w-[1280px] px-[20px] md:px-[48px] py-[56px] md:py-[84px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-[44px] lg:gap-[32px]">
+        <div className="mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px] py-[56px] md:py-[80px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-[40px] lg:gap-[32px]">
             {/* Left Copy */}
             <div className="lg:col-span-6 flex flex-col items-start">
-              <h1 className="font-archivo font-bold text-[44px] sm:text-[56px] lg:text-[64px] leading-[1.03] tracking-[-0.035em] text-white">
+              <h1 className="font-archivo font-extrabold text-[42px] sm:text-[54px] lg:text-[64px] leading-[1.04] tracking-[-0.03em] text-white">
                 Gift someone
                 <br />a Connect Nigeria card.
               </h1>
 
-              <p className="mt-[20px] max-w-[490px] text-[16.5px] sm:text-[18px] leading-[1.55] text-white/80">
+              <p className="mt-[20px] max-w-[500px] font-lato text-[16.5px] sm:text-[18px] leading-[1.6] text-white/85">
                 A Connect Nigeria gift card pays for Deals, Club Connect memberships, ConnectCRM
                 plans, Advertisements, and Quote Request — so the people and businesses you know can
                 grow faster.
@@ -163,31 +155,32 @@ export function ConnectNigeriaGiftCardsLanding({
                 <button
                   type="button"
                   onClick={() => scrollToSection('cards')}
-                  className="inline-flex h-[48px] items-center justify-center rounded-full bg-white px-[26px] text-[15px] font-semibold text-[#0E1B12] transition-transform hover:bg-white/90 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex h-[48px] items-center justify-center rounded-[8px] bg-[#95D700] hover:bg-[#87C800] px-[28px] font-archivo text-[15px] font-bold text-[#0F172A] transition-colors active:scale-[0.98] cursor-pointer"
                 >
                   Pick a card
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection('how')}
-                  className="inline-flex h-[48px] items-center justify-center rounded-full bg-transparent px-[24px] text-[15px] font-medium text-white ring-1 ring-inset ring-white/30 transition-colors hover:bg-white/10 cursor-pointer"
+                  className="inline-flex h-[48px] items-center justify-center rounded-[8px] bg-white/10 hover:bg-white/15 px-[24px] font-archivo text-[15px] font-semibold text-white ring-1 ring-inset ring-white/25 transition-colors cursor-pointer"
                 >
                   How it works
                 </button>
               </div>
 
-              <p className="mt-[18px] text-[13px] text-white/65">
+              <p className="mt-[16px] font-lato text-[13.5px] text-white/70">
                 From ₦1,000. Spendable across Connect Nigeria &amp; Quote Request services.
               </p>
             </div>
 
             {/* Right Fanned 3-Card Visual Stack */}
             <div className="lg:col-span-6 relative mx-auto w-full max-w-[520px] h-[300px] sm:h-[360px]">
-              {/* Back-left card: New Year in Lagos */}
+              {/* Back-left card: Launch Your Business */}
               <div
                 onClick={() =>
                   onSelectCardDesign(
-                    GIFT_CARD_CATALOG.find((c) => c.id === 'newyear-lagos') || GIFT_CARD_CATALOG[0]
+                    GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.left.id) ||
+                      GIFT_CARD_CATALOG[0]
                   )
                 }
                 role="button"
@@ -195,12 +188,12 @@ export function ConnectNigeriaGiftCardsLanding({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     onSelectCardDesign(
-                      GIFT_CARD_CATALOG.find((c) => c.id === 'newyear-lagos') ||
+                      GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.left.id) ||
                         GIFT_CARD_CATALOG[0]
                     );
                   }
                 }}
-                className="absolute left-0 top-[14px] w-[58%] aspect-[1.58/1] -rotate-[8deg] rounded-[18px] overflow-hidden shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-300 hover:-rotate-[5deg] hover:scale-[1.02] cursor-pointer"
+                className="absolute left-0 top-[14px] w-[58%] aspect-[1.58/1] -rotate-[8deg] rounded-[16px] overflow-hidden shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-300 hover:-rotate-[5deg] hover:scale-[1.02] cursor-pointer"
               >
                 <img
                   src={HERO_FEATURED_CARDS.left.image}
@@ -212,11 +205,12 @@ export function ConnectNigeriaGiftCardsLanding({
                 </div>
               </div>
 
-              {/* Back-right card: Glam day */}
+              {/* Back-right card: Hot Deals & Events */}
               <div
                 onClick={() =>
                   onSelectCardDesign(
-                    GIFT_CARD_CATALOG.find((c) => c.id === 'glam') || GIFT_CARD_CATALOG[0]
+                    GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.right.id) ||
+                      GIFT_CARD_CATALOG[0]
                   )
                 }
                 role="button"
@@ -224,11 +218,12 @@ export function ConnectNigeriaGiftCardsLanding({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     onSelectCardDesign(
-                      GIFT_CARD_CATALOG.find((c) => c.id === 'glam') || GIFT_CARD_CATALOG[0]
+                      GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.right.id) ||
+                        GIFT_CARD_CATALOG[0]
                     );
                   }
                 }}
-                className="absolute right-0 top-[2px] w-[58%] aspect-[1.58/1] rotate-[7deg] rounded-[18px] overflow-hidden shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-300 hover:rotate-[4deg] hover:scale-[1.02] cursor-pointer"
+                className="absolute right-0 top-[2px] w-[58%] aspect-[1.58/1] rotate-[7deg] rounded-[16px] overflow-hidden shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-300 hover:rotate-[4deg] hover:scale-[1.02] cursor-pointer"
               >
                 <img
                   src={HERO_FEATURED_CARDS.right.image}
@@ -240,11 +235,11 @@ export function ConnectNigeriaGiftCardsLanding({
                 </div>
               </div>
 
-              {/* Front featured card: Merry Christmas with ₦10,000 pill */}
+              {/* Front featured card: Double December 2X with ₦10,000 pill */}
               <div
                 onClick={() =>
                   onSelectCardDesign(
-                    GIFT_CARD_CATALOG.find((c) => c.id === 'christmas-present') ||
+                    GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.front.id) ||
                       GIFT_CARD_CATALOG[0]
                   )
                 }
@@ -253,12 +248,12 @@ export function ConnectNigeriaGiftCardsLanding({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     onSelectCardDesign(
-                      GIFT_CARD_CATALOG.find((c) => c.id === 'christmas-present') ||
+                      GIFT_CARD_CATALOG.find((c) => c.id === HERO_FEATURED_CARDS.front.id) ||
                         GIFT_CARD_CATALOG[0]
                     );
                   }
                 }}
-                className="absolute left-[14%] bottom-[6px] z-10 w-[72%] aspect-[1.58/1] rounded-[20px] overflow-hidden shadow-[0_34px_70px_-20px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
+                className="absolute left-[14%] bottom-[6px] z-10 w-[72%] aspect-[1.58/1] rounded-[16px] overflow-hidden shadow-[0_34px_70px_-20px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
               >
                 <img
                   src={HERO_FEATURED_CARDS.front.image}
@@ -271,9 +266,9 @@ export function ConnectNigeriaGiftCardsLanding({
                 <div className="absolute left-[16px] bottom-[16px] inline-flex items-center gap-[8px] rounded-full bg-white px-[14px] py-[6px] shadow-md">
                   <span
                     aria-hidden="true"
-                    className="size-[8px] rounded-full border-2 border-[#0E1B12]"
+                    className="size-[8px] rounded-full bg-[#00882A]"
                   />
-                  <span className="font-archivo font-bold text-[15px] sm:text-[17px] text-[#0E1B12] tracking-[-0.02em]">
+                  <span className="font-archivo font-bold text-[15px] sm:text-[17px] text-[#0F172A] tracking-[-0.02em]">
                     ₦10,000
                   </span>
                 </div>
@@ -283,35 +278,33 @@ export function ConnectNigeriaGiftCardsLanding({
         </div>
       </section>
 
-      {/* 2. WHAT IT IS SECTION (4 soft-cream cards with downloaded 3D icons) */}
-      <section id="what" className="scroll-mt-20 bg-white py-[64px] md:py-[96px]">
-        <div className="mx-auto max-w-[1280px] px-[20px] md:px-[48px]">
+      {/* 2. WHAT IT IS SECTION (Connect Nigeria #F4F7F1 mint cards + 3D icons) */}
+      <section id="what" className="scroll-mt-20 bg-white py-[56px] md:py-[80px]">
+        <div className="mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px]">
           <div className="max-w-[640px]">
-            <p className="text-[13px] font-semibold text-[#1B7A3A]">What it is</p>
-            <h2 className="mt-[10px] font-archivo font-bold text-[34px] sm:text-[44px] leading-[1.08] tracking-[-0.03em] text-[#0E1B12]">
+            <p className="font-archivo text-[13px] font-bold uppercase tracking-[0.06em] text-[#00882A]">
+              What it is
+            </p>
+            <h2 className="mt-[10px] font-archivo font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em] text-[#0F172A]">
               Credit for Connect Nigeria services
             </h2>
-            <p className="mt-[14px] text-[16.5px] leading-[1.55] text-[#4F5A52]">
+            <p className="mt-[12px] font-lato text-[16px] leading-[1.6] text-[#3F4A3C]">
               A gift card puts instant spending power in someone’s hands — whether they are listing
               a business, joining Club Connect, activating ConnectCRM, or grabbing a deal.
             </p>
           </div>
 
-          <div className="mt-[40px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[20px]">
+          <div className="mt-[36px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[20px]">
             {WHAT_IT_IS_ITEMS.map((item) => (
               <div
                 key={item.title}
-                className="rounded-[20px] bg-[#FBF7EF] p-[26px] border border-[#F0E9DA] flex flex-col gap-[14px]"
+                className="rounded-[16px] bg-[#F4F7F1] p-[24px] border border-[#E5E7EB] flex flex-col gap-[14px]"
               >
-                <img
-                  src={item.icon}
-                  alt=""
-                  className="size-[52px] object-contain"
-                />
-                <h3 className="font-archivo font-semibold text-[18px] leading-[1.25] text-[#0E1B12]">
+                <img src={item.icon} alt="" className="size-[52px] object-contain" />
+                <h3 className="font-archivo font-bold text-[18px] leading-[1.25] text-[#0F172A]">
                   {item.title}
                 </h3>
-                <p className="text-[14.5px] leading-[1.55] text-[#4F5A52]">
+                <p className="font-lato text-[14.5px] leading-[1.6] text-[#3F4A3C]">
                   {item.description}
                 </p>
               </div>
@@ -320,15 +313,17 @@ export function ConnectNigeriaGiftCardsLanding({
         </div>
       </section>
 
-      {/* 4. PICK A CARD GALLERY SECTION (20 cards + 5 category filter pills on #FBF7EF) */}
-      <section id="cards" className="scroll-mt-20 bg-[#FBF7EF] py-[64px] md:py-[96px]">
-        <div className="mx-auto max-w-[1280px] px-[20px] md:px-[48px]">
+      {/* 3. PICK A CARD GALLERY SECTION (Connect Nigeria #F4F7F1 surface) */}
+      <section id="cards" className="scroll-mt-20 bg-[#F4F7F1] py-[56px] md:py-[80px]">
+        <div className="mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px]">
           <div className="max-w-[620px]">
-            <p className="text-[13px] font-semibold text-[#1B7A3A]">20 cards</p>
-            <h2 className="mt-[10px] font-archivo font-bold text-[34px] sm:text-[44px] leading-[1.08] tracking-[-0.03em] text-[#0E1B12]">
+            <p className="font-archivo text-[13px] font-bold uppercase tracking-[0.06em] text-[#00882A]">
+              {GIFT_CARD_CATALOG.length} cards
+            </p>
+            <h2 className="mt-[10px] font-archivo font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em] text-[#0F172A]">
               Pick a card
             </h2>
-            <p className="mt-[12px] text-[16.5px] leading-[1.55] text-[#4F5A52]">
+            <p className="mt-[12px] font-lato text-[16px] leading-[1.6] text-[#3F4A3C]">
               Every card works the same way across Connect Nigeria. Pick the design that fits the
               moment.
             </p>
@@ -343,16 +338,16 @@ export function ConnectNigeriaGiftCardsLanding({
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`inline-flex items-center gap-[8px] rounded-full px-[16px] py-[9px] text-[13.5px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-[8px] rounded-full px-[16px] py-[9px] font-archivo text-[13.5px] font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#0E1B12] text-white'
-                      : 'bg-white text-[#374151] ring-1 ring-inset ring-[#E5DFD2] hover:bg-[#F4EFE4]'
+                      ? 'bg-[#005317] text-white'
+                      : 'bg-white text-[#3F4A3C] ring-1 ring-inset ring-[#D7DCE0] hover:bg-[#F2FCE2] hover:text-[#005317]'
                   }`}
                 >
                   <span>{cat.label}</span>
                   <span
                     className={`text-[12px] ${
-                      isSelected ? 'text-white/70' : 'text-[#6B7280]'
+                      isSelected ? 'text-[#95D700]' : 'text-[#6F7A6B]'
                     }`}
                   >
                     {cat.count}
@@ -362,14 +357,14 @@ export function ConnectNigeriaGiftCardsLanding({
             })}
           </div>
 
-          {/* 20-Card Gallery Grid */}
+          {/* Card Gallery Grid */}
           <div className="mt-[32px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-[20px] gap-y-[28px]">
             {visibleCards.map((card) => (
               <div key={card.id} className="group flex flex-col gap-[12px]">
                 <button
                   type="button"
                   onClick={() => onSelectCardDesign(card)}
-                  className="relative w-full aspect-[1.58/1] overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_-14px_rgba(14,27,18,0.35)] ring-1 ring-black/8 text-left transition-transform duration-200 group-hover:-translate-y-1 cursor-pointer"
+                  className="relative w-full aspect-[1.58/1] overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_-14px_rgba(15,23,42,0.3)] ring-1 ring-black/8 text-left transition-transform duration-200 group-hover:-translate-y-1 cursor-pointer"
                 >
                   <img
                     src={card.image}
@@ -383,13 +378,13 @@ export function ConnectNigeriaGiftCardsLanding({
                 </button>
 
                 <div className="flex items-center justify-between gap-[10px] px-[2px]">
-                  <p className="font-archivo font-semibold text-[15px] text-[#0E1B12] truncate">
+                  <p className="font-archivo font-semibold text-[15px] text-[#0F172A] truncate">
                     {card.title}
                   </p>
                   <button
                     type="button"
                     onClick={() => onSelectCardDesign(card)}
-                    className="inline-flex h-[32px] shrink-0 items-center justify-center rounded-full bg-[#1B7A10] hover:bg-[#166B0D] px-[16px] text-[13px] font-semibold text-white transition-colors cursor-pointer"
+                    className="inline-flex h-[34px] shrink-0 items-center justify-center rounded-[8px] bg-[#95D700] hover:bg-[#87C800] px-[16px] font-archivo text-[13px] font-bold text-[#0F172A] transition-colors cursor-pointer"
                   >
                     Buy
                   </button>
@@ -400,61 +395,67 @@ export function ConnectNigeriaGiftCardsLanding({
         </div>
       </section>
 
-      {/* 5. HOW IT WORKS SECTION (4-step Sent in a minute) */}
-      <section id="how" className="scroll-mt-20 bg-white py-[64px] md:py-[96px]">
-        <div className="mx-auto max-w-[1280px] px-[20px] md:px-[48px]">
+      {/* 4. HOW IT WORKS SECTION (4-step Sent in a minute) */}
+      <section id="how" className="scroll-mt-20 bg-white py-[56px] md:py-[80px]">
+        <div className="mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px]">
           <div className="max-w-[620px]">
-            <p className="text-[13px] font-semibold text-[#1B7A3A]">How it works</p>
-            <h2 className="mt-[10px] font-archivo font-bold text-[34px] sm:text-[44px] leading-[1.08] tracking-[-0.03em] text-[#0E1B12]">
+            <p className="font-archivo text-[13px] font-bold uppercase tracking-[0.06em] text-[#00882A]">
+              How it works
+            </p>
+            <h2 className="mt-[10px] font-archivo font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em] text-[#0F172A]">
               Sent in a minute
             </h2>
-            <p className="mt-[12px] text-[16.5px] leading-[1.55] text-[#4F5A52]">
+            <p className="mt-[12px] font-lato text-[16px] leading-[1.6] text-[#3F4A3C]">
               You need a free Connect Nigeria account to buy. Whoever gets the card uses it right
               at checkout.
             </p>
           </div>
 
-          <div className="mt-[36px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px]">
+          <div className="mt-[36px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[20px]">
             {QUICK_STEPS.map((step) => (
               <div
                 key={step.num}
-                className="rounded-[18px] bg-[#FAFAF8] border border-[#ECEEE9] p-[24px] flex flex-col gap-[12px]"
+                className="rounded-[16px] bg-[#F4F7F1] border border-[#E5E7EB] p-[24px] flex flex-col gap-[12px]"
               >
-                <span className="inline-flex size-[36px] items-center justify-center rounded-full bg-[#0D3A2B] font-archivo font-bold text-[14px] text-[#C8F064]">
+                <span className="inline-flex size-[36px] items-center justify-center rounded-full bg-[#005317] font-archivo font-bold text-[14px] text-[#95D700]">
                   {step.num}
                 </span>
-                <h3 className="font-archivo font-semibold text-[18px] text-[#0E1B12]">
+                <h3 className="font-archivo font-bold text-[18px] text-[#0F172A]">
                   {step.title}
                 </h3>
-                <p className="text-[14.5px] leading-[1.55] text-[#4F5A52]">{step.description}</p>
+                <p className="font-lato text-[14.5px] leading-[1.6] text-[#3F4A3C]">
+                  {step.description}
+                </p>
               </div>
             ))}
           </div>
 
-          <p className="mt-[22px] text-[13.5px] text-[#6B7280]">
+          <p className="mt-[22px] font-lato text-[13.5px] text-[#6F7A6B]">
             Valid across Connect Nigeria Deals, Club Connect, ConnectCRM, Advertise, and Quote
             Request. Enter your code at checkout to apply.
           </p>
         </div>
       </section>
 
-      {/* 6. FAQ SECTION (Interactive 6-question accordion) */}
-      <section id="faq" className="scroll-mt-24 bg-[#FBF7EF] py-[64px] md:py-[96px]">
-        <div className="mx-auto max-w-[1280px] px-[20px] md:px-[48px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[36px] lg:gap-[56px]">
+      {/* 5. FAQ SECTION (Interactive 6-question accordion on #F4F7F1) */}
+      <section id="faq" className="scroll-mt-24 bg-[#F4F7F1] py-[56px] md:py-[80px]">
+        <div className="mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px]">
             <div className="lg:col-span-5">
-              <p className="text-[13px] font-semibold text-[#1B7A3A]">FAQ</p>
-              <h2 className="mt-[10px] font-archivo font-bold text-[34px] sm:text-[44px] leading-[1.08] tracking-[-0.03em] text-[#0E1B12]">
+              <p className="font-archivo text-[13px] font-bold uppercase tracking-[0.06em] text-[#00882A]">
+                FAQ
+              </p>
+              <h2 className="mt-[10px] font-archivo font-bold text-[32px] sm:text-[42px] leading-[1.1] tracking-[-0.025em] text-[#0F172A]">
                 Gift card questions
               </h2>
-              <p className="mt-[14px] text-[16px] leading-[1.55] text-[#4F5A52]">
+              <p className="mt-[14px] font-lato text-[16px] leading-[1.6] text-[#3F4A3C]">
                 Still stuck? Reach out to Connect Nigeria Support and a real person will help you
                 right away.
               </p>
             </div>
 
             <div className="lg:col-span-7">
-              <ul className="divide-y divide-[#E4DDD0] border-y border-[#E4DDD0]">
+              <ul className="divide-y divide-[#D7DCE0] border-y border-[#D7DCE0]">
                 {GIFT_CARD_FAQS.map((item, idx) => {
                   const isOpen = openFaqIdx === idx;
                   return (
@@ -463,13 +464,13 @@ export function ConnectNigeriaGiftCardsLanding({
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                        className="flex w-full items-center justify-between gap-[20px] py-[20px] text-left font-archivo font-semibold text-[17px] text-[#0E1B12] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-[20px] py-[20px] text-left font-archivo font-semibold text-[17px] text-[#0F172A] cursor-pointer"
                       >
                         <span>{item.q}</span>
                         <svg
                           viewBox="0 0 20 20"
                           fill="none"
-                          className={`size-[20px] shrink-0 text-[#4F5A52] transition-transform duration-200 ${
+                          className={`size-[20px] shrink-0 text-[#00882A] transition-transform duration-200 ${
                             isOpen ? 'rotate-180' : ''
                           }`}
                           aria-hidden="true"
@@ -484,7 +485,7 @@ export function ConnectNigeriaGiftCardsLanding({
                         </svg>
                       </button>
                       {isOpen && (
-                        <p className="pb-[20px] pr-[28px] text-[15px] leading-[1.6] text-[#4F5A52]">
+                        <p className="pb-[20px] pr-[28px] font-lato text-[15px] leading-[1.6] text-[#3F4A3C]">
                           {item.a}
                         </p>
                       )}
@@ -497,23 +498,23 @@ export function ConnectNigeriaGiftCardsLanding({
         </div>
       </section>
 
-      {/* 7. CLOSING DARK FOREST CTA BAND */}
-      <section className="relative overflow-hidden bg-[#0D3A2B] py-[72px] md:py-[104px] text-white">
+      {/* 6. CLOSING CONNECT NIGERIA DEEP GREEN CTA BAND (#005317 + #95D700 lime CTA) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#005317] via-[#00611C] to-[#005317] py-[64px] md:py-[96px] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-[540px] rounded-full bg-[#35BB25]/15 blur-[110px]"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-[540px] rounded-full bg-[#95D700]/16 blur-[110px]"
         />
-        <div className="relative mx-auto max-w-[1280px] px-[20px] md:px-[48px] text-center">
-          <h2 className="mx-auto max-w-[740px] font-archivo font-bold text-[36px] sm:text-[48px] md:text-[56px] leading-[1.06] tracking-[-0.035em]">
+        <div className="relative mx-auto max-w-[1296px] px-[16px] sm:px-[24px] lg:px-[32px] text-center">
+          <h2 className="mx-auto max-w-[740px] font-archivo font-extrabold text-[34px] sm:text-[46px] md:text-[54px] leading-[1.06] tracking-[-0.03em]">
             Dash someone something that opens doors.
           </h2>
-          <p className="mx-auto mt-[16px] max-w-[460px] text-[17px] text-white/80">
+          <p className="mx-auto mt-[16px] max-w-[460px] font-lato text-[17px] text-white/85">
             Pick a card, add a note and send it today.
           </p>
           <button
             type="button"
             onClick={() => scrollToSection('cards')}
-            className="mt-[32px] inline-flex h-[54px] items-center justify-center rounded-full bg-white px-[32px] text-[15.5px] font-semibold text-[#0E1B12] transition-transform hover:bg-white/90 active:scale-[0.98] cursor-pointer"
+            className="mt-[28px] inline-flex h-[52px] items-center justify-center rounded-[8px] bg-[#95D700] hover:bg-[#87C800] px-[32px] font-archivo text-[15.5px] font-bold text-[#0F172A] transition-colors active:scale-[0.98] cursor-pointer"
           >
             Pick a card
           </button>

@@ -1,10 +1,32 @@
 @import "tailwindcss";
 
+:root {
+  /* Connect Nigeria Official Style Guide Tokens (scraped from connectnigeria.com) */
+  --cn-green-deep: #005317;
+  --cn-green-hover: #006E21;
+  --cn-green-primary: #00882A;
+  --cn-green-emerald: #018A4C;
+  --cn-green-border: #047345;
+  --cn-lime: #95D700;
+  --cn-lime-hover: #87C800;
+  --cn-lime-bright: #91D404;
+  --cn-surface-mint: #F4F7F1;
+  --cn-surface-lime-tint: #F2FCE2;
+  --cn-surface-page: #F4F4F4;
+  --cn-ink: #0F172A;
+  --cn-ink-secondary: #3F4A3C;
+  --cn-ink-muted: #6F7A6B;
+  --cn-border: #E5E7EB;
+  --cn-border-strong: #D7DCE0;
+  --cn-radius-card: 16px;
+  --cn-radius-btn: 6px;
+}
+
 @layer base {
   body {
     font-family: 'Archivo', system-ui, -apple-system, sans-serif;
-    background-color: #f4f4f4;
-    color: #010817;
+    background-color: var(--cn-surface-page);
+    color: var(--cn-ink);
     margin: 0;
   }
 }
@@ -12,6 +34,10 @@
 .font-archivo {
   font-family: 'Archivo', system-ui, -apple-system, sans-serif;
   font-variation-settings: 'wdth' 100;
+}
+
+.font-lato {
+  font-family: 'Lato', 'Archivo', system-ui, -apple-system, sans-serif;
 }
 
 .font-inter {
